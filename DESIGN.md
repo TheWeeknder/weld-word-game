@@ -185,7 +185,7 @@ Two more pieces live in their own files:
 - **Daily tab** (`DailyStatsCard`, last tab): the same card layout with Played · Current streak · Best streak, then All-green days · Best score, and a "Pairs that beat the average" chart (rows 7/7 down to 0/7, the latest day highlighted); its button is "Play today's" (→ `/daily`).
 
 ### Daily Weld (`/daily`)
-- **Home card** (`DailyCard`, inside `HomeNav`): a `CARD` above Play classic, serif title "Daily Weld #42". Not played: a tilted `STICKER` "Today", one line of copy and an emerald "Play daily challenge". Played: points, a small `RatingRow` with your board place ("#42 of 1,203", `text-sm text-muted`, right-aligned; left out when you're not on the board or it can't be reached), "Next Weld in 05:12:09" and a secondary "See today's result". **One emerald button at the top of the home page:** the daily's before you've played today, Play classic's after. (The closing block far below has its own emerald "Play the Daily Weld"; the two are never on screen together.)
+- **Home card** (`DailyCard`, inside `HomeNav`): a `CARD` above Play classic, serif title "Daily Weld #42". Not played: a tilted `STICKER` "Today", one line of copy and an emerald "Play daily challenge" (which hops now and then until you've played today's Daily: see Motion). Played: points, a small `RatingRow` with your board place ("#42 of 1,203", `text-sm text-muted`, right-aligned; left out when you're not on the board or it can't be reached), "Next Weld in 05:12:09" and a secondary "See today's result". **One emerald button at the top of the home page:** the daily's before you've played today, Play classic's after. (The closing block far below has its own emerald "Play the Daily Weld"; the two are never on screen together.)
 - **Home, below the fold** (`HomeSections`, `SiteFooter`): only seen when you scroll; the top still fits the screen. In order:
   - **"Ways to play":** a `SectionHeading`-style serif heading over a `LIST_CARD` with four rows (Solo, Timed, The Daily Weld with the `RatingKey`, With friends). Each row has a `RuleIcon` and a bold lead, in `text-sm`.
   - **"Questions":** a `LIST_CARD` of native `<details>` rows. The summary is `font-semibold`, tinted `bg-surface-muted` on hover, with an emerald "+" that turns 45° into "×" when open; the answer is `text-sm`.
@@ -203,6 +203,7 @@ Two more pieces live in their own files:
 - **Top bar:** `h-16`, in the same column as the screen (`max-w-xl px-6`): the logo's wordmark "Weld" on the left (`WeldWordmark`: Fraunces Black, drawn as shapes, coloured by the theme, **W** and **d** in emerald), a stats icon and the sun/moon switch on the right (`ICON_BUTTON`s; from `md:` up with the words "Stats" and "Dark mode" / "Light mode" beside them, the last word ending at the line's edge). A 2px ink line under it (`border-b-2 border-foreground`): edge to edge on phones, and from `md:` up only as wide as the column's content, so it lines up with the cards. Sticky: the screen scrolls under it.
 - One centred column below it. `max-w-sm` for text and cards, `max-w-xs` for buttons, lists and dialogs. (`max-w-modal`, 520px, is a spare for a bigger dialog.)
 - Text boxes stay at 16px or bigger, or iPhones zoom in when you tap them.
+- **Solo's first step** (`ModeChoice`): two `ModeCard`s. Classic's "Play" is an emerald key (it starts a game); Timed's "Choose →" is a paper key (`CHOICE_KEY_STATE.idle`), because it only opens the timed modes and shouldn't look like a second Play.
 - **Waiting room:** the QR code is the hero; the typed code (paper tiles) and copy-link button sit in a native `<details>`. The host sees the same Survival / Sprint cards as solo (`ModePicker` with `selected`): paper keys, the chosen one emerald.
 - Check every screen at phone width (~390px), in light and dark mode.
 
@@ -216,6 +217,7 @@ Animations use `motion/react` or CSS transitions. They are skipped (or reduced t
 | Countdown number | Spring (`stiffness: 420, damping: 22`), from 1.6× and −14° | `StartCountdown` |
 | New best / high score | Spring (`stiffness: 400, damping: 15`); the sticker lands with a twist to −3° | `GameOver` |
 | Dialog opens | Scale 0.95 → 1 and fade, `200ms ease-snap`; the backdrop fades in. Reduce motion: fade only | `.dialog-pop` in `globals.css` |
+| Daily nudge | Until today's Daily is played, the home card's "Play daily challenge" hops every second (up 7px, lands with a small bounce; still on hover/press). None with reduce motion | `.nudge-hop` in `globals.css`, on `DailyCard`'s Play button |
 | Wrong answer | Horizontal shake | `SHAKE_X` / `SHAKE_DURATION` in `src/components/shake.ts` |
 | CSS transitions | `ease-snap` + `duration-150` | Hovers and small changes |
 

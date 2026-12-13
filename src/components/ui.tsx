@@ -83,8 +83,9 @@ export const BUTTON_VARIANTS = {
  * - selected / idle: where a key stays chosen (the lobby: the host picks,
  *   then presses Start): paper coloured, emerald once chosen.
  * - action: where tapping a key DOES something right away (solo's mode
- *   cards start a game or open the timed modes): solid emerald, the main
- *   action colour, because there's no "chosen" state to tell apart.
+ *   cards start a game): solid emerald, the main action colour, because
+ *   there's no "chosen" state to tell apart. (Solo's "Timed → Choose" only
+ *   opens another screen, so it uses idle: paper, not a second Play.)
  */
 export const CHOICE_KEY =
   "flex h-key items-center justify-center rounded-button text-keycap font-bold tabular-nums shadow-stamp " +

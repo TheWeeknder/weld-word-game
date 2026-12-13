@@ -15,6 +15,12 @@
 // null), so it shows the "not played" card without a number. "#3 of 120" is
 // your place on today's global board; it's left out when you aren't on it
 // or the board can't be reached.
+//
+// THE NUDGE: until you've played today's Daily Weld, "Play daily challenge"
+// gives a quick hop every second (.nudge-hop in globals.css), so your
+// eye goes to it first. Once today's run is done the button becomes "See
+// today's result" and stops hopping, until the next day's puzzle. It never
+// runs with "reduce motion".
 // =============================================================================
 
 import { DAILY_SECONDS, DAILY_TIER_PLAN } from "@/lib/game/config";
@@ -67,7 +73,7 @@ export function DailyCard({ day, saved, place }: DailyCardProps) {
             The same {DAILY_TIER_PLAN.length} pairs for everyone. {DAILY_SECONDS / 60} minutes to find the longest words
             you can.
           </p>
-          <LinkButton href="/daily" className="w-full">
+          <LinkButton href="/daily" className="nudge-hop w-full">
             Play daily challenge
           </LinkButton>
         </>

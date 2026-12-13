@@ -10,9 +10,11 @@
 // the timed modes (ModePicker) come second.
 //
 // "Classic" is the mode the code calls "zen" (see
-// lib/game/modes.ts). Same card look as the timed modes (ModeCard in ui.tsx):
-// solid emerald keys (CHOICE_KEY_STATE.action), because tapping one acts
-// right away.
+// lib/game/modes.ts). Same card look as the timed modes (ModeCard in ui.tsx).
+// Classic's "Play" is solid emerald (CHOICE_KEY_STATE.action): it starts a
+// game, the main thing to do here. Timed's "Choose →" is a paper key
+// (CHOICE_KEY_STATE.idle): it only opens another screen, so it shouldn't look
+// like a second Play button.
 // =============================================================================
 
 import { CHOICE_KEY, CHOICE_KEY_STATE, ModeCard, ModeIcon } from "./ui";
@@ -23,17 +25,18 @@ export interface ModeChoiceProps {
 }
 
 export function ModeChoice({ onClassic, onTimed }: ModeChoiceProps) {
-  const key = `${CHOICE_KEY} w-full ${CHOICE_KEY_STATE.action}`;
+  const play = `${CHOICE_KEY} w-full ${CHOICE_KEY_STATE.action}`;
+  const choose = `${CHOICE_KEY} w-full gap-2 ${CHOICE_KEY_STATE.idle}`;
   return (
     <div className="mt-5 flex w-full flex-col items-center gap-4">
       <ModeCard title="Classic" hint="">
-        <button type="button" onClick={onClassic} className={key}>
+        <button type="button" onClick={onClassic} className={play}>
           Play
         </button>
       </ModeCard>
 
       <ModeCard title="Timed" hint="">
-        <button type="button" onClick={onTimed} className={`${key} gap-2`}>
+        <button type="button" onClick={onTimed} className={choose}>
           Choose
           {/* A drawn arrow: this opens another screen rather than starting a game. */}
           <svg

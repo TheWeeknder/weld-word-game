@@ -11,6 +11,8 @@
 // yet, so it starts as "not played".) Once you've played, it also asks the
 // global board for your place, shown on the daily card, and hands today's
 // result in if the board doesn't have it yet (see useDailyBoard).
+// Until you've played today's Daily, the card's Play button hops now and then
+// (see DailyCard): it's the first thing to do each day.
 // =============================================================================
 
 import { useDailyBoard } from "@/hooks/useDailyBoard";
