@@ -13,11 +13,16 @@
 // every word with the same validator as the game (right letters, in the
 // dictionary, no repeats) and works out the points and squares itself.
 //
-// THE CLOCK: pressing Start registers the run with the server (`start`),
+// THE CLOCK (only with the strict clock, DAILY_BOARD_STRICT_CLOCK; it's OFF
+// for now): pressing Start registers the run with the server (`start`),
 // which notes the time. A result (`submit`) only counts if it arrives before
 // that start + the 3 · 2 · 1 + DAILY_SECONDS + DAILY_BOARD_GRACE_SECONDS (for
 // network delay). Starting again (say, after peeking at the pairs and
 // reloading) keeps the FIRST start time, so it can't buy a fresh clock.
+// With the clock OFF, a result counts whenever it arrives, and a result from
+// a device whose Start the server never saw (offline at the time) simply
+// registers the run as it's handed in. Everything else stays: the points come
+// from the words, and only each device's first result counts.
 //
 // WHO: each device sends a secret token. Tokens stay on the server; the board
 // only ever shows a public playerId ("p17"). One run per token per day.
@@ -169,6 +174,7 @@ export interface BoardContext {
   names: ReadonlySet<string>; // the names list (see daily.ts)
   now: number; // server ms
   ip: string; // a hash of the request's internet address (only for the start limit)
+  strictClock: boolean; // DAILY_BOARD_STRICT_CLOCK: refuse late results and results without a Start
 }
 
 /** The day (UTC) at server time `now`, "YYYY-MM-DD". */
@@ -227,6 +233,27 @@ export function scoreRun(
   return { points: dailyPoints(run), ratings: dailyRatings(run) };
 }
 
+/**
+ * Register a new run for `token`, started now: its public playerId, and one
+ * more start for this internet address. Refused if the day isn't open or
+ * this address has started too many runs today.
+ */
+function registerRun(state: BoardState, token: string, ctx: BoardContext): BoardResult {
+  if (!isDayOpen(state.day, ctx.now)) return { ok: false, error: "DAY_CLOSED" };
+  const starts = state.startsByIp[ctx.ip] ?? 0;
+  if (starts >= DAILY_BOARD_MAX_STARTS_PER_IP) return { ok: false, error: "TOO_MANY_STARTS" };
+  const playerId = `p${Object.keys(state.runs).length + 1}`;
+  return {
+    ok: true,
+    nameRejected: false,
+    state: {
+      ...state,
+      runs: { ...state.runs, [token]: { playerId, startedAt: ctx.now, submitted: false } },
+      startsByIp: { ...state.startsByIp, [ctx.ip]: starts + 1 },
+    },
+  };
+}
+
 /** Apply one request to the board. Returns the new board, or why not. */
 export function boardReducer(state: BoardState, request: BoardRequest, ctx: BoardContext): BoardResult {
   const run = state.runs[request.token];
@@ -235,25 +262,21 @@ export function boardReducer(state: BoardState, request: BoardRequest, ctx: Boar
     case "start": {
       // Starting again keeps the first start time: no fresh clock.
       if (run) return { ok: true, state, nameRejected: false };
-      if (!isDayOpen(state.day, ctx.now)) return { ok: false, error: "DAY_CLOSED" };
-      const starts = state.startsByIp[ctx.ip] ?? 0;
-      if (starts >= DAILY_BOARD_MAX_STARTS_PER_IP) return { ok: false, error: "TOO_MANY_STARTS" };
-      const playerId = `p${Object.keys(state.runs).length + 1}`;
-      return {
-        ok: true,
-        nameRejected: false,
-        state: {
-          ...state,
-          runs: { ...state.runs, [request.token]: { playerId, startedAt: ctx.now, submitted: false } },
-          startsByIp: { ...state.startsByIp, [ctx.ip]: starts + 1 },
-        },
-      };
+      return registerRun(state, request.token, ctx);
     }
 
     case "submit": {
-      if (!run) return { ok: false, error: "NOT_STARTED" };
+      if (!run) {
+        // The server never saw this device press Start (offline then).
+        // Strict clock: it can't be on the board. Otherwise: register the
+        // run now and hand in the result straight away.
+        if (ctx.strictClock) return { ok: false, error: "NOT_STARTED" };
+        const registered = registerRun(state, request.token, ctx);
+        if (!registered.ok) return registered;
+        return boardReducer(registered.state, request, ctx);
+      }
       if (run.submitted) return { ok: false, error: "ALREADY_SUBMITTED" };
-      if (ctx.now > runDeadline(run.startedAt)) return { ok: false, error: "TOO_LATE" };
+      if (ctx.strictClock && ctx.now > runDeadline(run.startedAt)) return { ok: false, error: "TOO_LATE" };
       const scored = scoreRun(request.words, request.skipped, state.day, ctx);
       if (!scored) return { ok: false, error: "BAD_RUN" };
 
@@ -311,11 +334,21 @@ const toPublic = ({ playerId, name, points, ratings }: BoardEntry): PublicEntry 
  * The board for one browser (`token` = its secret, if it has one). Rank = 1 +
  * how many players scored MORE, so equal points share a rank.
  *
+ * `strictClock` (DAILY_BOARD_STRICT_CLOCK): only then can a started run be
+ * "expired" (its time ran out with no result); otherwise it stays "started",
+ * since a result can still come in.
+ *
  * `filler` = the day's filler players (dailyFiller.ts). The ones whose finish
  * time has passed are ranked, counted and included in % perfect like
  * everyone else; your own entry and run always come from the real board.
  */
-export function boardView(state: BoardState, token: string | null, now: number, filler: BoardEntry[] = []): BoardView {
+export function boardView(
+  state: BoardState,
+  token: string | null,
+  now: number,
+  filler: BoardEntry[] = [],
+  strictClock = true,
+): BoardView {
   const arrived = filler.filter((e) => e.finishedAt <= now);
   const ranked = [...state.entries, ...arrived].sort(byRank);
   const run = token ? state.runs[token] : undefined;
@@ -327,7 +360,13 @@ export function boardView(state: BoardState, token: string | null, now: number, 
     players,
     top: ranked.slice(0, DAILY_BOARD_TOP).map(toPublic),
     you: mine ? { rank: 1 + ranked.filter((e) => e.points > mine.points).length, entry: toPublic(mine) } : null,
-    run: !run ? "none" : run.submitted ? "submitted" : now > runDeadline(run.startedAt) ? "expired" : "started",
+    run: !run
+      ? "none"
+      : run.submitted
+        ? "submitted"
+        : strictClock && now > runDeadline(run.startedAt)
+          ? "expired"
+          : "started",
     perfectShare: state.perfect.map((count, i) => {
       const total = count + arrived.filter((e) => e.ratings[i] === "perfect").length;
       return players === 0 ? 0 : Math.round((total / players) * 100);

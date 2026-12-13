@@ -1,5 +1,6 @@
-// Tests for the Daily Weld's global board: a run must be started before its
-// result counts, only within the time limit, once per device; the server
+// Tests for the Daily Weld's global board: with the strict clock, a run must
+// be started before its result counts, only within the time limit; without
+// it (DAILY_BOARD_STRICT_CLOCK off), any first result counts; once per device; the server
 // re-checks every word and works out the points itself (so cheating by
 // sending made-up words or extra points doesn't work); ranks and ties; the
 // top of the board and your own place; % perfect per pair; the nickname
@@ -38,7 +39,9 @@ const puzzle = dailyPuzzle(words, DAY, names);
 
 /** A token per player: "token-ann-0000000" etc. (16+ characters). */
 const token = (who: string) => `token-${who}-0000000000`;
-const ctx = (now = NOON, ip = "ip-1"): BoardContext => ({ words, names, now, ip });
+/** The rules' context. Strict clock by default; relaxed() is the clock switched off. */
+const ctx = (now = NOON, ip = "ip-1"): BoardContext => ({ words, names, now, ip, strictClock: true });
+const relaxed = (now = NOON, ip = "ip-1"): BoardContext => ({ words, names, now, ip, strictClock: false });
 
 /** A valid word for pair i (a common word that fits). */
 const wordFor = (i: number) => words.pairIndex.get(pairKey(puzzle.pairs[i].start, puzzle.pairs[i].end))![0];
@@ -110,6 +113,46 @@ describe("handing in a result", () => {
     const limit = (START_COUNTDOWN_SECONDS + DAILY_SECONDS + DAILY_BOARD_GRACE_SECONDS) * 1000;
     expect(boardReducer(started, submit("ann"), ctx(NOON + limit)).ok).toBe(true);
     expect(boardReducer(started, submit("ann"), ctx(NOON + limit + 1))).toEqual({ ok: false, error: "TOO_LATE" });
+  });
+});
+
+describe("handing in a result with the strict clock off", () => {
+  const started = apply(createBoard(DAY), [start("ann"), relaxed()]);
+  const limit = (START_COUNTDOWN_SECONDS + DAILY_SECONDS + DAILY_BOARD_GRACE_SECONDS) * 1000;
+
+  it("counts a result however late it arrives (an interrupted run, a locked phone)", () => {
+    const state = apply(started, [submit("ann"), relaxed(NOON + limit + 60 * 60_000)]);
+    expect(state.entries).toHaveLength(1);
+    expect(state.entries[0].points).toBe(goodWords().join("").length);
+  });
+
+  it("counts a result whose Start the server never saw (offline at the time)", () => {
+    const state = apply(createBoard(DAY), [submit("bo"), relaxed(NOON + 5000)]);
+    expect(state.runs[token("bo")]).toEqual({ playerId: "p1", startedAt: NOON + 5000, submitted: true });
+    expect(state.entries[0]).toMatchObject({ playerId: "p1", name: "bo" });
+    expect(state.startsByIp["ip-1"]).toBe(1); // it counts as a start for that address
+  });
+
+  it("still only counts the first result, and still checks every word", () => {
+    const done = apply(started, [submit("ann"), relaxed()]);
+    expect(boardReducer(done, submit("ann"), relaxed())).toEqual({ ok: false, error: "ALREADY_SUBMITTED" });
+    const bad = goodWords();
+    bad[0] = "zzzz";
+    expect(boardReducer(started, submit("ann", bad), relaxed())).toEqual({ ok: false, error: "BAD_RUN" });
+  });
+
+  it("a result without a Start still needs an open day and a free start for that address", () => {
+    let state = createBoard(DAY);
+    for (let i = 0; i < DAILY_BOARD_MAX_STARTS_PER_IP; i++) state = apply(state, [start(`p${i}`), relaxed()]);
+    expect(boardReducer(state, submit("one-more"), relaxed())).toEqual({ ok: false, error: "TOO_MANY_STARTS" });
+    expect(boardReducer(createBoard(DAY), submit("bo"), relaxed(Date.UTC(2026, 11, 13)))).toEqual({
+      ok: false,
+      error: "DAY_CLOSED",
+    });
+  });
+
+  it("an unsent run stays 'started', never 'expired'", () => {
+    expect(boardView(started, token("ann"), NOON + 10 * 60_000, [], false).run).toBe("started");
   });
 
   it("rejects words that don't fit, aren't words, or repeat", () => {

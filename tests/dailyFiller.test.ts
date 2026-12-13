@@ -123,7 +123,7 @@ describe("filler players", () => {
 describe("the board with filler players", () => {
   const filler = fillerEntries(DAY, words, names);
   const NOON = DAY_START + 12 * 3_600_000;
-  const ctx = (now: number): BoardContext => ({ words, names, now, ip: "ip-1" });
+  const ctx = (now: number): BoardContext => ({ words, names, now, ip: "ip-1", strictClock: true });
   const token = "token-real-player-000";
 
   /** A real player's board after a run with the given words. */

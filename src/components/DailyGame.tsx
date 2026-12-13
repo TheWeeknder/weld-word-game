@@ -71,7 +71,12 @@ export function DailyGame() {
   // The global board, fetched while today's OFFICIAL result is on screen.
   const todaySaved = puzzle ? book.days[puzzle.day] : undefined;
   const showingOfficial = state.phase === "over" ? !state.practice : state.phase === "ready" && todaySaved !== undefined;
-  const board = useDailyBoard(puzzle?.day ?? null, showingOfficial);
+  // Today's official result on this device: resent if the board doesn't have it yet.
+  const board = useDailyBoard(
+    puzzle?.day ?? null,
+    showingOfficial,
+    todaySaved ? { name: nickname ?? "", words: todaySaved.official.words, skipped: todaySaved.skipped } : null,
+  );
   const submitToBoard = board.submit;
 
   // The board's answer to this run's Start (true = the server noted it, so

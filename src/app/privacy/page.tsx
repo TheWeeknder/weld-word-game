@@ -28,7 +28,7 @@ import { DAILY_BOARD_KEEP_DAYS } from "@/lib/multiplayer/config";
 export const metadata: Metadata = { title: `Privacy · ${APP_NAME}` };
 
 /** Change this whenever the page's facts change. */
-const LAST_UPDATED = "December 11, 2026";
+const LAST_UPDATED = "December 12, 2026";
 
 /** One part of the page: a heading and a short paragraph. */
 function Part({ title, children }: { title: string; children: ReactNode }) {
@@ -66,7 +66,8 @@ export default function PrivacyPage() {
 
           <Part title={`The Daily ${APP_NAME} board`}>
             When you finish your first Daily {APP_NAME} run of the day, your nickname (or &ldquo;Anonymous&rdquo;), your
-            words and your score are sent to our server for that day&apos;s board. To stop anyone flooding the board, the
+            words and your score are sent to our server for that day&apos;s board (if that doesn&apos;t get through, they&apos;re
+            sent again the next time you open {APP_NAME} that day). To stop anyone flooding the board, the
             server also keeps a scrambled code made from your IP address, never the address itself. Each day&apos;s board
             is deleted for good {DAILY_BOARD_KEEP_DAYS} days later.
           </Part>

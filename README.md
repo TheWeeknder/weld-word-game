@@ -64,15 +64,14 @@ One puzzle a day (**/daily**), the same for everyone: the pairs come from the da
 
 One board per day, kept on the room server (the same Cloudflare server as multiplayer rooms) and deleted 3 days after its day. Only official runs go on it; practice never does.
 
-- **Your name** is your multiplayer nickname. No nickname yet? You show as "Anonymous", with a box to add a name. Names go through a simple bad-word filter (it also catches "sh1t"-style spellings); a refused name can be replaced.
+- **Your name** is your multiplayer nickname. No nickname yet? The rules pop-up asks for one before your first run (optional); otherwise you show as "Anonymous", with a box to add a name under your place. Names go through a simple bad-word filter (it also catches "sh1t"-style spellings); a refused name can be replaced.
 - **What the server checks**, so scores can't simply be made up:
-  - **Start** tells the server the run has begun (during the 3 · 2 · 1, so you never wait). Each device gets one official start per day; starting again keeps the first start time, so reloading doesn't buy extra time.
-  - The words must arrive within the 2 minutes (plus the 3 · 2 · 1 and a few seconds' grace for slow connections).
+  - **The clock (switched off for now):** with `DAILY_BOARD_STRICT_CLOCK` on, **Start** tells the server the run has begun, starting again keeps the first start time (so reloading doesn't buy extra time), and the words must arrive within the 2 minutes (plus the 3 · 2 · 1 and a few seconds' grace). That also refused honest players who reloaded, went back or locked their phone mid-run, so it's off: each device's first result counts whenever it arrives.
   - The server works out the day's pairs itself and re-checks every word: right letters, in the dictionary, no repeats, at most 1 skip. It then calculates the points and squares; anything the browser claims is ignored.
   - At most 20 starts per internet address per day, against someone flooding the board.
 - **Ties** share a place (two players on 58 points are both #3); the one who finished first is listed first.
-- **Offline?** If the server can't be reached when you press Start, the run still counts on your device (result, streak, share card), but it isn't on the board, and a line under the board says why. If the server is down when you look, the board shows "The global board isn't available right now" and everything else works as usual.
-- **The honest limit:** the pairs come from the date, worked out in the browser, so someone who digs through the code could find them before pressing Start. The checks stop faked scores, invalid words and slow runs, not that.
+- **Offline?** The run still counts on your device (result, streak, share card). If its result couldn't reach the board, it's sent again the next time you open the home page or the Daily Weld with a connection (with the clock off). A line under the board says why a run isn't on it. If the server is down when you look, the board shows "The global board isn't available right now" and everything else works as usual.
+- **The honest limit:** the pairs come from the date, worked out in the browser, so someone who digs through the code could find them before pressing Start. The checks stop faked scores and invalid words (and, with the clock on, slow runs), not that.
 
 ### Playing with friends
 

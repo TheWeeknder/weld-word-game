@@ -22,7 +22,7 @@
 // =============================================================================
 
 import { Server } from "partyserver";
-import { DAILY_BOARD_KEEP_DAYS } from "../src/lib/multiplayer/config";
+import { DAILY_BOARD_KEEP_DAYS, DAILY_BOARD_STRICT_CLOCK } from "../src/lib/multiplayer/config";
 import {
   type BoardEntry,
   type BoardState,
@@ -111,7 +111,7 @@ export class DailyBoard extends Server {
     if (request.method === "GET") {
       const raw = new URL(request.url).searchParams.get("token");
       const token = isValidToken(raw) ? raw : null;
-      return json({ ok: true, view: boardView(await this.load(), token, Date.now(), this.fillerPlayers()), nameRejected: false });
+      return json({ ok: true, view: boardView(await this.load(), token, Date.now(), this.fillerPlayers(), DAILY_BOARD_STRICT_CLOCK), nameRejected: false });
     }
     if (request.method !== "POST") return json({ ok: false, error: "METHOD_NOT_ALLOWED" }, 405);
 
@@ -132,14 +132,24 @@ export class DailyBoard extends Server {
     // The clock is read here, AFTER everything that waits, so the time checked
     // is the moment the request is actually handled.
     const now = Date.now();
-    const result = boardReducer(board, parsed, { words: getWords(), names: getNames(), now, ip });
+    const result = boardReducer(board, parsed, {
+      words: getWords(),
+      names: getNames(),
+      now,
+      ip,
+      strictClock: DAILY_BOARD_STRICT_CLOCK, // the anti-cheat clock: off for now (see config.ts)
+    });
     if (!result.ok) return json({ ok: false, error: result.error }, ERROR_STATUS[result.error] ?? 400);
 
     if (result.state !== board) {
       this.board = result.state;
       await this.ctx.storage.put(STORAGE_KEY, serializeBoard(result.state));
     }
-    return json({ ok: true, view: boardView(result.state, parsed.token, now, this.fillerPlayers()), nameRejected: result.nameRejected });
+    return json({
+      ok: true,
+      view: boardView(result.state, parsed.token, now, this.fillerPlayers(), DAILY_BOARD_STRICT_CLOCK),
+      nameRejected: result.nameRejected,
+    });
   }
 
   /** DAILY_BOARD_KEEP_DAYS after its day: delete this board for good. */

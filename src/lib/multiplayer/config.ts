@@ -54,6 +54,21 @@ export const ROOM_PARTY = "letter-room";
 export const DAILY_BOARD_PARTY = "daily-board";
 
 /**
+ * The daily board's anti-cheat clock (see dailyBoard.ts).
+ *   true   a result only counts if it arrives within the run's time of the
+ *          device's FIRST Start (plus DAILY_BOARD_GRACE_SECONDS), and only
+ *          if the server saw that Start. Stops "peek at the pairs, reload,
+ *          replay", but also refuses honest players who reloaded, went back
+ *          or locked their phone mid-run.
+ *   false  (for now) the first result from each device counts, whenever it
+ *          arrives, Start seen or not. The server still works out the points
+ *          from the words itself, so nobody can send a made-up score.
+ * Used by both servers' code and the browser; changing it needs a room-server
+ * redeploy (npm run party:deploy) as well as the site.
+ */
+export const DAILY_BOARD_STRICT_CLOCK = false;
+
+/**
  * Extra seconds the server allows after a daily run's time is up (on top of
  * the 3 · 2 · 1 and the run's own clock), for network delay. The player's own
  * clock ends the run first, so this never adds thinking time.

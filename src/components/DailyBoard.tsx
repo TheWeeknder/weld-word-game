@@ -105,8 +105,13 @@ function NameForm({ nickname, onRename }: Pick<DailyBoardProps, "nickname" | "on
 
 /** Why this run isn't on the board (or that it's on its way). */
 function notOnBoardText(view: BoardView, submitProblem: SubmitProblem): string {
-  if (submitProblem === "offline") return "Couldn't send your result to the board (no connection).";
-  if (submitProblem === "refused") return "The board couldn't accept this run.";
+  if (submitProblem === "offline") return "Couldn't send your result to the board (no connection). It'll try again next time.";
+  // The board's own reason for saying no.
+  if (submitProblem === "BAD_RUN") return "Not on the board: the board didn't accept one of your words.";
+  if (submitProblem === "TOO_LATE") return "Not on the board: your result arrived after the run's time was up.";
+  if (submitProblem === "TOO_MANY_STARTS") return "Not on the board: too many runs from this connection today.";
+  if (submitProblem === "DAY_CLOSED") return "Not on the board: this day's board is closed.";
+  if (submitProblem) return "The board couldn't accept this run.";
   if (view.run === "started") return "Sending your result…";
   if (view.run === "expired") return "Not on the board: your first start today ran out of time.";
   return "Not on the board: this run started while offline (or on another device).";
