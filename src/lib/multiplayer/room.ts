@@ -24,9 +24,10 @@
 // Every player gets the SAME sequence of letter pairs (from the shared seed)
 // and plays their own game. Two modes (see lib/game/modes.ts):
 //   Streak  "parallel survival": your own timer per word, and SURVIVAL_LIVES
-//           lives. A wrong answer or running out of time costs a life: new
+//           lives. A wrong letter or running out of time costs a life: new
 //           letters (pairAfterSkip, the same move the player's screen makes)
-//           with a fresh timer. Losing the last life knocks you out.
+//           with a fresh timer. Losing the last life knocks you out. A word
+//           that isn't in the dictionary only warns, like a repeated one.
 //   Sprint  one shared clock for everyone; wrong answers only warn, so
 //           everyone plays until time is up. A player can SKIP a pair, but
 //           each skip takes SKIP_PENALTY_SECONDS off THEIR clock only (so
@@ -406,11 +407,12 @@ export function roomReducer(state: RoomState, event: RoomEvent, words?: RoomWord
         );
       }
 
-      // A mistake that only warns (Streak: too short or repeated; Sprint:
-      // anything): the player just tries again, nothing changes.
+      // A mistake that only warns (Streak: too short, repeated or not in the
+      // dictionary; Sprint: anything): the player just tries again, nothing
+      // changes.
       if (warnsInstead(state.mode, result.reason)) return accept(state);
 
-      // A wrong word: Streak costs a life (knocked out on the last one).
+      // A wrong letter: Streak costs a life (knocked out on the last one).
       return accept(
         finishIfDone(updatePlayer(state, player.id, (p) => miss(p, state, words, result.reason, event.now, event.input))),
       );

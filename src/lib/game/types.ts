@@ -51,8 +51,8 @@ export type ValidationResult =
 /**
  * Rejections that CAN be just a warning: the player tries again on the same
  * pair while the clock keeps running. Which ones actually warn depends on the
- * mode (see warnsInstead in modes.ts): in Streak only TOO_SHORT and
- * ALREADY_USED, in Sprint all of them.
+ * mode (see warnsInstead in modes.ts): in Streak TOO_SHORT, ALREADY_USED and
+ * NOT_A_WORD (not a wrong letter), in Sprint all of them.
  */
 export type WarningReason = Exclude<RejectionReason, "EMPTY">;
 
@@ -129,7 +129,7 @@ export type GameAction =
   | { type: "SUBMIT_CORRECT"; word: string; nextPair: LetterPair; ms?: number } // ms: Zen's time for this word
   | { type: "WARN"; warning: Warning }
   | { type: "FAIL"; reason: GameOverReason; input?: string }
-  // Survival: time ran out or a wrong word. Costs a life and moves on to
+  // Survival: time ran out or a wrong letter. Costs a life and moves on to
   // nextPair with a fresh timer; on the last life it's game over (like FAIL).
   // advance works as in SKIP (the new pair never repeats the old one).
   | { type: "MISS"; reason: GameOverReason; input?: string; nextPair: LetterPair; advance?: number }

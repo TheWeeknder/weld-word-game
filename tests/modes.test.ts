@@ -17,8 +17,9 @@ import {
 } from "@/lib/game/modes";
 import type { RejectionReason } from "@/lib/game/types";
 
-const MISTAKES = ["WRONG_START", "WRONG_END", "NOT_A_WORD"] as const;
-const SLIPS = ["TOO_SHORT", "ALREADY_USED"] as const;
+// Wrong letters cost a Survival life; everything else only warns.
+const MISTAKES = ["WRONG_START", "WRONG_END"] as const;
+const SLIPS = ["TOO_SHORT", "ALREADY_USED", "NOT_A_WORD"] as const;
 
 describe("game modes", () => {
   it("lists every Streak time limit, then Sprint, then Zen", () => {
@@ -54,7 +55,7 @@ describe("game modes", () => {
 });
 
 describe("warnsInstead", () => {
-  it("Streak: only slips warn; a wrong word ends the game", () => {
+  it("Streak: slips (and words not in the dictionary) warn; a wrong letter costs a life", () => {
     for (const reason of SLIPS) expect(warnsInstead(5, reason)).toBe(true);
     for (const reason of MISTAKES) expect(warnsInstead(5, reason)).toBe(false);
   });

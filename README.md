@@ -19,12 +19,12 @@ The landing page has the **Daily Weld** card (see [below](#the-daily-weld)) and 
 On phones the game sits near the top of the screen while you play, so the letters and the timer stay visible above the phone's keyboard.
 
 **Survival (Streak): seconds per word (10, 5 or 3), and 2 lives** (the hearts at the top). Every word gets a fresh timer. Keep going as long as you can. You lose a life when:
-- the word isn't in the dictionary or has the wrong first or last letter, or
+- the word has the wrong first or last letter, or
 - the timer runs out.
 
 Losing a life gives you new letters with a fresh timer, and the box says what went wrong ("Time's up! Last life."). Your words and points so far are kept. Losing the last life ends the game. (Survival bests from before lives were cleared, since they aren't comparable.)
 
-If you type a word that's **too short** (under 3 letters) or one you **already used** in this game, you don't lose a life. The box shakes and you can try again, but the clock keeps running.
+If you type a word that's **too short** (under 3 letters), one you **already used** in this game, or one that **isn't in the dictionary**, you don't lose a life (no word list has every real word, so a gap in ours shouldn't cost you one). The box shakes and you can try again, but the clock keeps running.
 
 **Sprint: 1 minute.** One clock for the whole game: find as many words as you can before it runs out. (Sprints used to last 30 seconds; Sprint bests from then were cleared, since they aren't comparable.) Mistakes never end a sprint. A wrong letter, a word that isn't in the dictionary, a too-short or a repeated word only shakes the box and tells you why. You stay on the same letters until you find a word, so a mistake just costs time. Stuck? In solo, **Skip** gives you new letters; the "Time's up!" screen shows how many pairs you skipped.
 
@@ -78,7 +78,7 @@ One board per day, kept on the room server (the same Cloudflare server as multip
 Choose **Play with friends**, then **Create a room**, and share the room with up to 5 friends. The easiest way is the **QR code** at the top of the waiting room: they scan it with their phone camera and pick a nickname. Under **Other ways to join** are the 5-letter code (friends choose **Play with friends** and type it under **Have a code?**) and **Copy invite link**. The first player in the room is the host: they choose the mode (Survival 10s/5s/3s or the 1-minute Sprint) and press **Start game**.
 
 Everyone then gets the **same letter pairs in the same order** and plays their own game, with the others' scores shown live above the letters.
-- **Survival (Streak):** each player has their own timer and 2 lives (everyone's hearts show above the letters). A wrong word or running out of time costs a life and gives you new letters; losing the last one knocks you out. Too-short or repeated words are only warnings. When everyone is out, the **most points wins** (on equal points, whoever lasted longer).
+- **Survival (Streak):** each player has their own timer and 2 lives (everyone's hearts show above the letters). A wrong first or last letter, or running out of time, costs a life and gives you new letters; losing the last one knocks you out. Too-short or repeated words, and words that aren't in the dictionary, are only warnings. When everyone is out, the **most points wins** (on equal points, whoever lasted longer).
 - **Sprint:** one 1-minute clock for everyone, and mistakes only warn. When time is up, **the most points wins**. Equal points share the place ("It's a tie!"). Because longer words score more, finding the same number of words is rarely a tie.
 
 The host can then press **Play again** to go straight into the next 3 · 2 · 1 with the same mode, or **Back to waiting room** to change the mode or let more friends join. Anyone can **Leave room** to go home.

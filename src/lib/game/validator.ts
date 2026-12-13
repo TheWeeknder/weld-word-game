@@ -17,9 +17,9 @@
 // Order matters when an answer breaks several rules at once: "xyz" for A…e
 // is reported as WRONG_START, the most helpful thing to fix first.
 // The validator only REPORTS the reason. What happens next depends on the
-// mode (see warnsInstead in modes.ts): in Streak, TOO_SHORT and ALREADY_USED
-// let the player try again while anything else costs a life; in Sprint
-// every mistake just warns.
+// mode (see warnsInstead in modes.ts): in Streak, TOO_SHORT, ALREADY_USED and
+// NOT_A_WORD let the player try again while a wrong letter costs a life; in
+// Sprint every mistake just warns.
 // Timeouts are NOT handled here. The validator only judges typed answers;
 // the clock is handled by useCountdown and useGame.
 // =============================================================================

@@ -2,9 +2,10 @@
 // modes.ts — the ways to play, and the few rules that differ between them.
 //
 //   Streak (10, 5 or 3)  a fresh timer for EVERY word, and SURVIVAL_LIVES lives.
-//                        A wrong word or running out of time costs a life
-//                        (new letters, fresh timer); losing the last one ends
-//                        the game. (Shown as "Survival".)
+//                        A wrong first or last letter, or running out of
+//                        time, costs a life (new letters, fresh timer); losing
+//                        the last one ends the game. A word that isn't in the
+//                        dictionary only warns. (Shown as "Survival".)
 //   Sprint ("sprint")    ONE clock for the whole game (SPRINT_SECONDS). A wrong
 //                        word only warns you; you stay on the same letters
 //                        until you find one.
@@ -109,12 +110,15 @@ export function wordCountLabel(words: number): string {
  * instead of ending the game?
  * - Sprint and Zen: every mistake just warns. Only the clock ends a sprint;
  *   only Exit ends a Zen game.
- * - Streak: only honest slips warn (too short, already used); a wrong word
- *   costs a life (see the MISS action in gameReducer.ts).
+ * - Streak: honest slips warn (too short, already used), and so does a word
+ *   that isn't in the dictionary: no word list has every real word, so a
+ *   gap in ours shouldn't cost a life (like Wordle's "Not in word list"). The
+ *   clock keeps running, so it still costs time. A wrong first or last
+ *   letter costs a life (see the MISS action in gameReducer.ts).
  * An empty answer never gets this far (the answer box ignores it).
  */
 export function warnsInstead(mode: GameMode, reason: RejectionReason): boolean {
   if (reason === "EMPTY") return false;
   if (isSprint(mode) || isZen(mode)) return true;
-  return reason === "TOO_SHORT" || reason === "ALREADY_USED";
+  return reason === "TOO_SHORT" || reason === "ALREADY_USED" || reason === "NOT_A_WORD";
 }

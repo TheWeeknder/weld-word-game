@@ -128,8 +128,8 @@ describe("MISS (Survival's lives)", () => {
   });
 
   it("remembers why, what was typed and the old letters, for the message under the box", () => {
-    const wrong = gameReducer(oneCorrect, { type: "MISS", reason: "NOT_A_WORD", input: "txs", nextPair: BK });
-    expect(wrong.lifeLost).toEqual({ reason: "NOT_A_WORD", input: "txs", pair: TS });
+    const wrong = gameReducer(oneCorrect, { type: "MISS", reason: "WRONG_END", input: "tax", nextPair: BK });
+    expect(wrong.lifeLost).toEqual({ reason: "WRONG_END", input: "tax", pair: TS });
     expect(missed.lifeLost).toEqual({ reason: "TIMEOUT", input: null, pair: TS });
   });
 
@@ -179,8 +179,8 @@ describe("FAIL", () => {
   );
 
   it("ends the game with the reason and what was typed", () => {
-    const over = gameReducer(twoCorrect, { type: "FAIL", reason: "NOT_A_WORD", input: "bxk" });
-    expect(over).toMatchObject({ phase: "over", gameOverReason: "NOT_A_WORD", lastInput: "bxk" });
+    const over = gameReducer(twoCorrect, { type: "FAIL", reason: "WRONG_END", input: "bite" });
+    expect(over).toMatchObject({ phase: "over", gameOverReason: "WRONG_END", lastInput: "bite" });
   });
 
   it("keeps the final streak, last pair and used words for the game-over screen", () => {

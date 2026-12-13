@@ -228,6 +228,14 @@ describe("answers", () => {
     expect(after.phase).toBe("playing"); // Bo is still going
   });
 
+  it("a word with the right letters that isn't in the dictionary is just a warning", () => {
+    // Even on the last life: a gap in the word list never costs a life.
+    const { start: s, end: e } = player(playing, "a").pair!;
+    const notAWord = `${s}qqxq${e}`;
+    expect(WORDS.validation.has(notAWord)).toBe(false);
+    expect(apply(playing, answer(playing, "a", T0 + 100, notAWord))).toEqual(playing);
+  });
+
   it("too-short and repeated words are just warnings: nothing changes", () => {
     expect(apply(playing, answer(playing, "a", T0 + 100, "ab"))).toEqual(playing);
     const one = apply(playing, answer(playing, "a", T0 + 100));

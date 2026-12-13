@@ -181,7 +181,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
-    // --- Survival: time ran out or a wrong word ---------------------------
+    // --- Survival: time ran out or a wrong letter -------------------------
     // More than one life left: lose one, and carry on with new letters and a
     // fresh timer. The words found so far (and the points) are kept.
     // Last life: game over, exactly like FAIL (lives drop to 0).
