@@ -17,8 +17,8 @@
 // StatsScreen picks the tab and reads the saved stats.
 //
 // DailyStatsCard is the Daily tab's card: the same layout, with the daily's
-// own numbers (perfect days, best score) and a chart of how many perfect
-// welds (🟩) each day got instead of word lengths.
+// own numbers (all-green days, best score) and a chart of how many pairs
+// beat the average (🟩) each day instead of word lengths.
 // =============================================================================
 
 import { DAILY_TIER_PLAN } from "@/lib/game/config";
@@ -107,7 +107,7 @@ export function StatsCard({
   );
 }
 
-/** The Daily tab: days played, the day streak, perfect days, best score and 🟩 per day. */
+/** The Daily tab: days played, the day streak, all-green days, best score and 🟩 per day. */
 export function DailyStatsCard({ totals, streak }: { totals: DailyTotals; streak: number }) {
   const rows = perfectRows(totals, DAILY_TIER_PLAN.length);
   const top = Math.max(1, ...rows.map((row) => row.count));
@@ -120,16 +120,16 @@ export function DailyStatsCard({ totals, streak }: { totals: DailyTotals; streak
         <Stat label="Played" value={totals.played} />
         <Stat label="Current streak" value={streak} />
         <Stat label="Best streak" value={totals.bestStreak} />
-        <Stat label="Perfect days" value={totals.perfectDays} wide />
+        <Stat label="All-green days" value={totals.perfectDays} wide />
         <Stat label="Best score" value={totals.bestPoints} wide />
       </div>
 
       <div className="flex flex-col gap-2">
-        <h4 className="text-sm font-semibold">Perfect welds per day</h4>
+        <h4 className="text-sm font-semibold">Pairs that beat the average</h4>
         {totals.played === 0 ? (
           <p className="text-sm text-muted">No dailies yet. Play today&apos;s to start a streak.</p>
         ) : (
-          <ol className="flex flex-col gap-1.5" aria-label="Number of days by perfect welds">
+          <ol className="flex flex-col gap-1.5" aria-label="Number of days by pairs that beat the average">
             {rows.map((row) => (
               <ChartRow key={row.label} row={row} top={top} />
             ))}

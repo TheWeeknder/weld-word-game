@@ -1,6 +1,6 @@
 // Tests for remembering the Daily Weld: only the first run of a day counts,
 // practice only raises the day's best practice score, the day streak, perfect
-// days, the "perfect welds per day" chart, keeping just the recent days in
+// days, the "Pairs that beat the average" chart, keeping just the recent days in
 // full, the best archive score per past puzzle (never counted), and loading
 // saved data safely (broken data never fakes a result).
 import { describe, expect, it } from "vitest";
@@ -91,9 +91,9 @@ describe("perfectRows", () => {
   it("has a row for every count of 🟩, most at the top, the last day highlighted", () => {
     const book = recordOfficial(recordOfficial(emptyDailyBook(), "2026-12-10", perfectRun), "2026-12-11", weakRun);
     expect(perfectRows(book.totals, 2)).toEqual([
-      { label: "2", count: 1, isLast: false },
-      { label: "1", count: 0, isLast: false },
-      { label: "0", count: 1, isLast: true },
+      { label: "2/2", count: 1, isLast: false },
+      { label: "1/2", count: 0, isLast: false },
+      { label: "0/2", count: 1, isLast: true },
     ]);
   });
 });

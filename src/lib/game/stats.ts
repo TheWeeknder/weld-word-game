@@ -216,7 +216,7 @@ export function hasLengths(stats: ModeStats): boolean {
   return wordsWithLength(stats) > 0;
 }
 
-/** One row of a Stats chart (also the Daily tab's "Perfect welds per day"). */
+/** One row of a Stats chart (also the Daily tab's "Pairs that beat the average"). */
 export interface DistributionRow {
   label: string; // "3", "8–9", "10+"
   count: number; // how many fall in this range

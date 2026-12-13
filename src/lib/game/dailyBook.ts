@@ -155,14 +155,15 @@ export function recordArchive(book: DailyBook, day: string, run: DailyRun): Dail
 // --- Reading ------------------------------------------------------------------
 
 /**
- * The "Perfect welds per day" chart: one row per number of 🟩 (most at the
- * top), with how many days ended that way. `pairs` = the most a day can get.
+ * The "Pairs that beat the average" chart: one row per number of 🟩 (most
+ * at the top, labelled "7/7", "6/7"…), with how many days ended that way.
+ * `pairs` = the most a day can get.
  */
 export function perfectRows(totals: DailyTotals, pairs: number): DistributionRow[] {
   const rows: DistributionRow[] = [];
   for (let perfect = pairs; perfect >= 0; perfect--) {
     rows.push({
-      label: String(perfect),
+      label: `${perfect}/${pairs}`,
       count: totals.perfectHistogram[perfect] ?? 0,
       isLast: totals.lastPerfect === perfect,
     });
