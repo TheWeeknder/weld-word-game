@@ -138,12 +138,12 @@ export const POINTS_PER_LETTER = 1;
 export const HIGH_SCORE_LIMIT = 5;
 
 /**
- * The rows of the "Words per game" chart on the Stats page. Each number is
- * where a row STARTS; it runs up to the next number. So [0, 1, 3, 6, 10, 15]
- * gives rows "0", "1–2", "3–5", "6–9", "10–14" and "15+". Must start at 0
- * and go up.
+ * The rows of the "Word lengths" chart on the Stats page (how many of your
+ * words had each number of letters). Each number is where a row STARTS; it
+ * runs up to the next number. So [3, 4, 5, 6, 7, 8, 10] gives rows "3", "4",
+ * "5", "6", "7", "8–9" and "10+". Must start at MIN_WORD_LENGTH and go up.
  */
-export const STATS_WORD_BUCKETS: readonly number[] = [0, 1, 3, 6, 10, 15];
+export const STATS_LENGTH_BUCKETS: readonly number[] = [3, 4, 5, 6, 7, 8, 10];
 
 // --- The Daily Weld (one puzzle a day, the same for everyone; see daily.ts) ---
 

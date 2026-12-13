@@ -32,7 +32,7 @@ If you type a word that's **too short** (under 3 letters) or one you **already u
 
 When a timed game ends you see your points, how many words you found and your longest one, plus a couple of words that would have worked. Your top 5 scores (by points) for each timed mode, with the words you used, are saved in your browser as high scores.
 
-**Your stats.** The chart icon in the top bar (or "See your stats" after a game) opens **/stats**: games played, your current and best **day streak** (days in a row with at least one solo game), pairs skipped, most words in a game, and a "Words per game" bar chart, with tabs for All, Classic, 10s, 5s, 3s and Sprint. It counts solo games only and lives in your browser, like the high scores. The last tab, **Daily**, has the Daily Weld's own numbers (see below); daily runs don't count in "All".
+**Your stats.** The chart icon in the top bar (or "See your stats" after a game) opens **/stats**: games played, your current and best **day streak** (days in a row with at least one solo game), your longest word, your average word length (letters per word), and a "Word lengths" bar chart (how many words you found with 3, 4, 5… letters; longer words score more), with tabs for All, Classic, 10s, 5s, 3s and Sprint. It counts solo games only and lives in your browser, like the high scores. The last tab, **Daily**, has the Daily Weld's own numbers (see below); daily runs don't count in "All".
 
 ### The Daily Weld
 
@@ -188,7 +188,7 @@ src/
     config.ts            every tunable number (time limits, sprint length, min word length, ...)
     modes.ts             the two modes (Streak, Sprint) and the rules that differ between them
     scoring.ts           points: one per letter of every accepted word
-    stats.ts             the Stats page's totals: games played, day streaks, skips, words-per-game chart
+    stats.ts             the Stats page's totals: games played, day streaks, skips, word lengths
     daily.ts             the Daily Weld's puzzle: the day's 7 pairs, targets, best words, squares, share text
     dailyReducer.ts      one daily run's state machine (7 fixed pairs, one clock, a Skip, mistakes only warn)
     dailyBook.ts         remembering the daily: only the first run counts, best practice, the Daily tab's totals

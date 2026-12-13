@@ -1,6 +1,6 @@
 // =============================================================================
-// stats/page.tsx — "Your stats" ("/stats"): games played, day streaks, pairs
-// skipped and words per game, for every solo mode (tabs) or all together.
+// stats/page.tsx — "Your stats" ("/stats"): games played, day streaks, your
+// longest word and a chart of word lengths, for every solo mode (tabs) or all together.
 //
 // This file is just the frame (title, back link). The tabs and numbers are in
 // StatsScreen, which runs in the browser because the stats are saved there

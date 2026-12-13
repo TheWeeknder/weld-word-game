@@ -113,7 +113,7 @@ export default function SoloPage() {
     // 1. Stats. A Classic game exited before answering OR skipping anything
     //    isn't really a game, so it isn't counted.
     const words = state.usedWords.length;
-    if (!(isZen(state.mode) && words === 0 && skipped === 0)) record({ mode: state.mode, words, skipped });
+    if (!(isZen(state.mode) && words === 0 && skipped === 0)) record({ mode: state.mode, words, skipped, lengths: state.usedWords.map((w) => w.length) });
 
     // 2. High scores (Classic has no board).
     if (isZen(state.mode)) return;

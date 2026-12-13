@@ -120,7 +120,6 @@ export function StatsScreen() {
             title={cardTitle(tab)}
             stats={book[tab]}
             streak={streakOf(book[tab])}
-            canSkip={tab === "all" || tab === "zen" || isSprint(tab)} // Survival can't skip
           />
         )}
       </div>

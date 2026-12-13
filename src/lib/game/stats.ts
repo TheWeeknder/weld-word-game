@@ -1,7 +1,11 @@
 // =============================================================================
 // stats.ts — pure rules for the Stats page: how many games you've played in
-// each solo mode, your day streak, pairs skipped and how many words you got
-// per game (for the little bar chart).
+// each solo mode, your day streak, and how LONG your words are (your longest,
+// your average, and the "Word lengths" bar chart). Weld scores a point per
+// letter, so length is the stat worth chasing.
+//
+// Word lengths were added later: games saved before that still count in
+// Played and the streaks, they just have no lengths (the chart starts fresh).
 //
 // WHAT is kept: one small summary per mode ("zen", 10, 5, 3, "sprint") plus
 // one for "all" modes together. Each game you finish is folded into its
@@ -18,7 +22,7 @@
 // lib/browser/statsStore.ts.
 // =============================================================================
 
-import { SPRINT_SECONDS, STATS_WORD_BUCKETS } from "./config";
+import { SPRINT_SECONDS, STATS_LENGTH_BUCKETS } from "./config";
 import { type GameMode, isSprint } from "./modes";
 
 /** The tabs on the Stats page: every mode on its own, or all of them together. */
@@ -34,12 +38,18 @@ export interface ModeStats {
   totalWords: number; // words accepted, all games together (for the average)
   mostWords: number; // the most words in a single game
   // How many games ended with each number of words: { 0: 2, 4: 1 } means two
-  // games with no words and one with four. (Grouped into rows by distributionRows.)
+  // games with no words and one with four. (Still saved, though the card no longer shows it.)
   wordsHistogram: Record<number, number>;
-  lastWords: number | null; // words in the most recent game (its chart row is highlighted)
+  lastWords: number | null; // words in the most recent game
   lastDay: string | null; // the last day a game was played, "YYYY-MM-DD"
   currentStreak: number; // days in a row, up to lastDay (see streakFor for "today")
   bestStreak: number; // the longest run of days ever
+  // WORD LENGTHS (the "Word lengths" chart): how many words had each number
+  // of letters, { 5: 3, 8: 1 } = three 5-letter words and one 8-letter word.
+  lengthHistogram: Record<number, number>;
+  totalLetters: number; // letters in all those words (for the average length)
+  longestWord: number; // the most letters in one word (0 = no words yet)
+  lastLongest: number | null; // the most recent game's longest word (its chart row is highlighted); null = no words
 }
 
 /** Every tab's totals. */
@@ -50,6 +60,7 @@ export interface FinishedGame {
   mode: GameMode;
   words: number; // words accepted
   skipped: number; // pairs skipped (see skippedPairs)
+  lengths: number[]; // letters in each accepted word
   day: string; // the day it was played, "YYYY-MM-DD" (see toDayKey)
 }
 
@@ -77,6 +88,10 @@ export function emptyModeStats(): ModeStats {
     lastDay: null,
     currentStreak: 0,
     bestStreak: 0,
+    lengthHistogram: {},
+    totalLetters: 0,
+    longestWord: 0,
+    lastLongest: null,
   };
 }
 
@@ -148,6 +163,9 @@ export function nextStreak(streak: DayStreak, day: string): DayStreak {
 /** One tab's totals with a game added (a NEW object; the old one is untouched). */
 function addGame(stats: ModeStats, game: FinishedGame): ModeStats {
   const { currentStreak, lastDay } = nextStreak(stats, game.day);
+  const lengthHistogram = { ...stats.lengthHistogram };
+  for (const length of game.lengths) lengthHistogram[length] = (lengthHistogram[length] ?? 0) + 1;
+  const longest = game.lengths.length > 0 ? Math.max(...game.lengths) : null;
 
   return {
     played: stats.played + 1,
@@ -159,6 +177,10 @@ function addGame(stats: ModeStats, game: FinishedGame): ModeStats {
     lastDay,
     currentStreak,
     bestStreak: Math.max(stats.bestStreak, currentStreak),
+    lengthHistogram,
+    totalLetters: stats.totalLetters + game.lengths.reduce((sum, length) => sum + length, 0),
+    longestWord: Math.max(stats.longestWord, longest ?? 0),
+    lastLongest: longest,
   };
 }
 
@@ -178,35 +200,56 @@ export function streakFor(stats: DayStreak, today: string): number {
   return 0;
 }
 
-/** Average words per game (0 with no games). */
-export function averageWords(stats: ModeStats): number {
-  return stats.played === 0 ? 0 : stats.totalWords / stats.played;
+/** How many words have a known length (games from before lengths were kept don't). */
+function wordsWithLength(stats: ModeStats): number {
+  return Object.values(stats.lengthHistogram).reduce((sum, words) => sum + words, 0);
 }
 
-/** One row of the "Words per game" chart. */
+/** Average letters per word (0 with no words). */
+export function averageLength(stats: ModeStats): number {
+  const words = wordsWithLength(stats);
+  return words === 0 ? 0 : stats.totalLetters / words;
+}
+
+/** Has this tab any word lengths to show yet? */
+export function hasLengths(stats: ModeStats): boolean {
+  return wordsWithLength(stats) > 0;
+}
+
+/** One row of a Stats chart (also the Daily tab's "Perfect welds per day"). */
 export interface DistributionRow {
-  label: string; // "0", "1–2", "15+"
-  count: number; // games that ended in this range
+  label: string; // "3", "8–9", "10+"
+  count: number; // how many fall in this range
   isLast: boolean; // the most recent game is in this row (highlight it)
 }
 
 /**
- * The chart rows, most words at the TOP (like the reference design), using the
- * ranges in STATS_WORD_BUCKETS.
+ * Chart rows from a histogram ({ value: how many }), using `buckets` (where
+ * each row starts, see STATS_LENGTH_BUCKETS), the BIGGEST values at the top.
+ * `last` = the value to highlight (null = none).
  */
-export function distributionRows(stats: ModeStats, buckets: readonly number[] = STATS_WORD_BUCKETS): DistributionRow[] {
+export function bucketRows(
+  histogram: Record<number, number>,
+  last: number | null,
+  buckets: readonly number[],
+): DistributionRow[] {
   const rows = buckets.map((from, i) => {
-    const next = buckets[i + 1]; // undefined for the last row (open-ended: "15+")
+    const next = buckets[i + 1]; // undefined for the last row (open-ended: "10+")
     const to = next === undefined ? Infinity : next - 1;
     const label = next === undefined ? `${from}+` : from === to ? String(from) : `${from}–${to}`;
     let count = 0;
-    for (const [words, games] of Object.entries(stats.wordsHistogram)) {
-      if (Number(words) >= from && Number(words) <= to) count += games;
+    for (const [value, times] of Object.entries(histogram)) {
+      if (Number(value) >= from && Number(value) <= to) count += times;
     }
-    const isLast = stats.lastWords !== null && stats.lastWords >= from && stats.lastWords <= to;
+    const isLast = last !== null && last >= from && last <= to;
     return { label, count, isLast };
   });
   return rows.reverse();
+}
+
+/** The "Word lengths" chart: words by number of letters, the last game's longest word highlighted. */
+export function lengthRows(stats: ModeStats, buckets: readonly number[] = STATS_LENGTH_BUCKETS): DistributionRow[] {
+  return bucketRows(stats.lengthHistogram, stats.lastLongest, buckets);
 }
 
 // --- Saving and loading -------------------------------------------------------
@@ -219,11 +262,30 @@ export function serializeStats(book: StatsBook): string {
 /** A whole number that's 0 or more? */
 const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 
-/** Is `value` a well-formed ModeStats? If not, that tab loads as empty. */
-function isValidModeStats(value: unknown): value is ModeStats {
+/** Is `value` a histogram ({ whole number: whole number })? */
+function isHistogram(value: unknown): value is Record<string, number> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.entries(value).every(([key, count]) => isCount(Number(key)) && isCount(count))
+  );
+}
+
+/** A fresh copy of a saved histogram, with number keys. */
+function copyHistogram(saved: Record<string, number>): Record<number, number> {
+  const histogram: Record<number, number> = {};
+  for (const [key, count] of Object.entries(saved)) histogram[Number(key)] = count;
+  return histogram;
+}
+
+/** The parts every saved tab must have (the word-length ones came later, see lengthStats). */
+type SavedModeStats = Omit<ModeStats, "lengthHistogram" | "totalLetters" | "longestWord" | "lastLongest">;
+
+/** Is `value` a well-formed tab? If not, that tab loads as empty. */
+function isValidModeStats(value: unknown): value is SavedModeStats {
   if (typeof value !== "object" || value === null) return false;
   const s = value as Record<string, unknown>;
-  const histogram = s.wordsHistogram;
   return (
     isCount(s.played) &&
     isCount(s.skipped) &&
@@ -233,11 +295,28 @@ function isValidModeStats(value: unknown): value is ModeStats {
     isCount(s.bestStreak) &&
     (s.lastWords === null || isCount(s.lastWords)) &&
     (s.lastDay === null || isDayKey(s.lastDay)) &&
-    typeof histogram === "object" &&
-    histogram !== null &&
-    !Array.isArray(histogram) &&
-    Object.entries(histogram).every(([words, games]) => isCount(Number(words)) && isCount(games))
+    isHistogram(s.wordsHistogram)
   );
+}
+
+/**
+ * The word-length parts of a saved tab. Saved before lengths were kept (or
+ * broken)? Then empty ones: the tab's other numbers still load.
+ */
+function lengthStats(value: object): Pick<ModeStats, "lengthHistogram" | "totalLetters" | "longestWord" | "lastLongest"> {
+  const s = value as Record<string, unknown>;
+  const valid =
+    isHistogram(s.lengthHistogram) &&
+    isCount(s.totalLetters) &&
+    isCount(s.longestWord) &&
+    (s.lastLongest === null || isCount(s.lastLongest));
+  if (!valid) return { lengthHistogram: {}, totalLetters: 0, longestWord: 0, lastLongest: null };
+  return {
+    lengthHistogram: copyHistogram(s.lengthHistogram as Record<string, number>),
+    totalLetters: s.totalLetters as number,
+    longestWord: s.longestWord as number,
+    lastLongest: s.lastLongest as number | null,
+  };
 }
 
 /**
@@ -260,20 +339,19 @@ export function parseStats(raw: string | null): StatsBook {
   for (const tab of STATS_TABS) {
     const stats = (saved as Record<string, unknown>)[storageKey(tab)];
     if (isValidModeStats(stats)) {
-      // Copy just the known fields (and a fresh histogram), so extra junk in
+      // Copy just the known fields (and fresh histograms), so extra junk in
       // storage doesn't tag along.
-      const histogram: Record<number, number> = {};
-      for (const [words, games] of Object.entries(stats.wordsHistogram)) histogram[Number(words)] = games;
       book[tab] = {
         played: stats.played,
         skipped: stats.skipped,
         totalWords: stats.totalWords,
         mostWords: stats.mostWords,
-        wordsHistogram: histogram,
+        wordsHistogram: copyHistogram(stats.wordsHistogram),
         lastWords: stats.lastWords,
         lastDay: stats.lastDay,
         currentStreak: stats.currentStreak,
         bestStreak: stats.bestStreak,
+        ...lengthStats(stats),
       };
     }
   }

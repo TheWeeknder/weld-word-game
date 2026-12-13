@@ -181,7 +181,7 @@ Two more pieces live in their own files:
 
 ### Stats page (`/stats`)
 - **Tabs** (`StatsScreen`): one stamped row (`rounded-button bg-panel shadow-stamp` + `INK_EDGE`), tabs sized to their labels (`flex-auto`), thin `border-line` between them; the selected tab is `bg-foreground text-background`. Arrow keys / Home / End move between tabs.
-- **Card** (`StatsCard`): `CARD`, serif title, a 6-column grid (three numbers, then two), serif `text-headline` numbers over `text-xs text-muted` labels; "Words per game" bars on `bg-surface-muted` (`rounded-key`, `min-w-7`), the last game's row `bg-accent text-on-accent ring-1 ring-foreground`; a `border-t border-line` divider, then a full-width Play button.
+- **Card** (`StatsCard`): `CARD`, serif title, a 6-column grid (three numbers, then two), serif `text-headline` numbers over `text-xs text-muted` labels; "Word lengths" bars on `bg-surface-muted` (`rounded-key`, `min-w-7`), the last game's row `bg-accent text-on-accent ring-1 ring-foreground`; a `border-t border-line` divider, then a full-width Play button.
 - **Daily tab** (`DailyStatsCard`, last tab): the same card layout with Played · Current streak · Best streak, then Perfect days · Best score, and a "Perfect welds per day" chart (rows 7 down to 0, the latest day highlighted); its button is "Play today's" (→ `/daily`).
 
 ### Daily Weld (`/daily`)
