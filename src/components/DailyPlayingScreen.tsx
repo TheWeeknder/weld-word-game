@@ -13,6 +13,8 @@
 //     screen reveals it.
 //   - Skip shows how many are left ("Skip · 1"), and disappears at 0
 //   - one clock for the whole run (DAILY_SECONDS)
+//   - the same CONFETTI as everywhere for a word of 5+ letters (see
+//     Confetti); a Skip never gets any
 //
 // THE 3 · 2 · 1 and the always-there answer box work just like PlayingScreen
 // (see its header): during the countdown the box is invisible and locked but
@@ -23,10 +25,12 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { DAILY_SECONDS } from "@/lib/game/config";
 import { type DailyState, acceptedWords, currentPair, skipsLeft } from "@/lib/game/dailyReducer";
+import { celebrationFor } from "@/lib/game/celebration";
 import { matchedEnds } from "@/lib/game/display";
 import { scoreFor, wordPoints } from "@/lib/game/scoring";
 import { explainWarning } from "@/lib/game/validator";
 import { AnswerInput } from "./AnswerInput";
+import { Confetti } from "./Confetti";
 import { CountdownBar } from "./CountdownBar";
 import { LetterPair } from "./LetterPair";
 import { ScoreCounter } from "./ScoreCounter";
@@ -97,7 +101,10 @@ export function DailyPlayingScreen({ state, secondsLeft, countdownEndsAt, onSubm
             wordsText={`Pair ${index + 1} of ${total}`}
             lastWordPoints={lastWord ? wordPoints(lastWord) : undefined}
           />
-          <LetterPair pair={pair} matched={matchedEnds(typed, pair)} />
+          <div className="relative">
+            <LetterPair pair={pair} matched={matchedEnds(typed, pair)} />
+            <Confetti burst={state.words.length} level={celebrationFor(lastWord ?? null)} />
+          </div>
           <div className="flex w-full flex-col items-center gap-1">
             <CountdownBar total={DAILY_SECONDS} secondsLeft={secondsLeft} />
             <span className="text-sm font-semibold tabular-nums">{Math.ceil(secondsLeft)}s</span>

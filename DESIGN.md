@@ -218,6 +218,7 @@ Animations use `motion/react` or CSS transitions. They are skipped (or reduced t
 | New best / high score | Spring (`stiffness: 400, damping: 15`); the sticker lands with a twist to −3° | `GameOver` |
 | Dialog opens | Scale 0.95 → 1 and fade, `200ms ease-snap`; the backdrop fades in. Reduce motion: fade only | `.dialog-pop` in `globals.css` |
 | Daily nudge | Until today's Daily is played, the home card's "Play daily challenge" hops every second (up 7px, lands with a small bounce; still on hover/press). None with reduce motion | `.nudge-hop` in `globals.css`, on `DailyCard`'s Play button |
+| Long word (5+ letters) | "Stamp confetti" bursts out of the two letter tiles: small squares, strips and dots in `accent` / `near` / `paper`, each with a 2px ink outline. Their path is a little physics (a throw, air drag and gravity, sampled into keyframes and played linearly): up and out, a smooth turn over at the top, then a gentle fluttering drift down as they fade, 1.3–1.6s. Bigger for longer words (`CELEBRATION_LEVELS`); 9+ letters also gets a tilted "Great weld!" `STICKER`. Never blocks taps; none with reduce motion | `Confetti` |
 | Wrong answer | Horizontal shake | `SHAKE_X` / `SHAKE_DURATION` in `src/components/shake.ts` |
 | CSS transitions | `ease-snap` + `duration-150` | Hovers and small changes |
 

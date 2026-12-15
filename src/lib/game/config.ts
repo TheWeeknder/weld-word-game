@@ -138,6 +138,18 @@ export const POINTS_PER_LETTER = 1;
 export const HIGH_SCORE_LIMIT = 5;
 
 /**
+ * The confetti for long words (see celebration.ts and components/Confetti):
+ * a word of at least `minLetters` gets a burst of `pieces`, and the longest
+ * also get a "Great weld!" sticker. Bigger words, bigger party, so players
+ * can SEE the reward for going long. Ordered from the smallest level up.
+ */
+export const CELEBRATION_LEVELS: readonly { minLetters: number; pieces: number; sticker: boolean }[] = [
+  { minLetters: 5, pieces: 36, sticker: false },
+  { minLetters: 7, pieces: 56, sticker: false },
+  { minLetters: 9, pieces: 84, sticker: true },
+];
+
+/**
  * The rows of the "Word lengths" chart on the Stats page (how many of your
  * words had each number of letters). Each number is where a row STARTS; it
  * runs up to the next number. So [3, 4, 5, 6, 7, 8, 10] gives rows "3", "4",

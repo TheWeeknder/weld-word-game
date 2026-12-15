@@ -18,6 +18,10 @@
 // skip costs SKIP_PENALTY_SECONDS: the bar and the seconds drop at once, and
 // a small red "−3s" floats up beside the seconds so you can see why.
 //
+// CONFETTI: every word of 5+ letters bursts confetti out of the letter tiles,
+// bigger for longer words (see Confetti and lib/game/celebration.ts). In
+// multiplayer it's only ever your own words (this screen shows your game).
+//
 // THE 3 · 2 · 1: in the "countdown" phase (right after picking a mode, or the
 // host pressing Start) the WHOLE screen is just the countdown (StartCountdown).
 // When it's over, the game (score, letters, timer, answer box) fades in.
@@ -38,6 +42,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import { SKIP_PENALTY_SECONDS, SURVIVAL_LIVES } from "@/lib/game/config";
+import { celebrationFor } from "@/lib/game/celebration";
 import { matchedEnds } from "@/lib/game/display";
 import { hasLives, isZen, modeSeconds, wordCountLabel } from "@/lib/game/modes";
 import { scoreFor, wordPoints } from "@/lib/game/scoring";
@@ -45,6 +50,7 @@ import { formatElapsed } from "@/lib/game/timer";
 import type { GameState } from "@/lib/game/types";
 import { explainLifeLost, explainWarning } from "@/lib/game/validator";
 import { AnswerInput } from "./AnswerInput";
+import { Confetti } from "./Confetti";
 import { CountdownBar } from "./CountdownBar";
 import { LetterPair } from "./LetterPair";
 import { Lives } from "./Lives";
@@ -150,7 +156,10 @@ export function PlayingScreen({
               best={best}
             />
           </div>
-          <LetterPair pair={pair} matched={matchedEnds(typed, pair)} />
+          <div className="relative">
+            <LetterPair pair={pair} matched={matchedEnds(typed, pair)} />
+            <Confetti burst={state.usedWords.length} level={celebrationFor(lastWord ?? null)} />
+          </div>
           {isZen(state.mode) ? (
             // Zen: no bar, just how long this pair has taken so far. The
             // stopwatch icon says "time" without a caption; the aria-label
