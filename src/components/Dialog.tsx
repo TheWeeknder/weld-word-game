@@ -13,6 +13,10 @@
 // parent to close it (Esc, a tap on the dimmed backdrop, or a button inside
 // calling it). The dialog never closes itself behind the parent's back.
 //
+// SIZE: "sm" (the default, at most 320px) suits a list of rules; "md" (at
+// most 384px) gives a big centred greeting room for its title on one line
+// (the tutorial invite). Both keep a 1rem gap to the screen edges on phones.
+//
 // Lives in its own file (not ui.tsx) because it needs React hooks, which only
 // run in the browser, while ui.tsx is also used by server-rendered pages.
 //
@@ -28,10 +32,14 @@ export interface DialogProps {
   open: boolean;
   onClose: () => void; // Esc, a tap on the backdrop, or a button inside
   labelledBy: string; // the id of the dialog's title, read out by screen readers
+  size?: keyof typeof DIALOG_WIDTHS; // how wide it can get (see SIZE above)
   children: ReactNode;
 }
 
-export function Dialog({ open, onClose, labelledBy, children }: DialogProps) {
+/** The widest each size gets. */
+const DIALOG_WIDTHS = { sm: "max-w-xs", md: "max-w-sm" } as const;
+
+export function Dialog({ open, onClose, labelledBy, size = "sm", children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   // Set while WE close the dialog (open turned false, or the page is hidden),
   // so the "close" event that follows isn't mistaken for the player closing it.
@@ -63,7 +71,7 @@ export function Dialog({ open, onClose, labelledBy, children }: DialogProps) {
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`dialog-pop m-auto w-[calc(100%-2rem)] max-w-xs p-0 text-foreground backdrop:bg-black/60 ${CARD}`}
+      className={`dialog-pop m-auto w-[calc(100%-2rem)] ${DIALOG_WIDTHS[size]} p-0 text-foreground backdrop:bg-black/60 ${CARD}`}
     >
       <div className="flex flex-col gap-5 p-5">{children}</div>
     </dialog>

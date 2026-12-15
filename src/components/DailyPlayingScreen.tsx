@@ -45,8 +45,11 @@ export interface DailyPlayingScreenProps {
   onSkip: () => void;
 }
 
-/** One small square per pair: done (ink), the current one (emerald outline), still to come (empty). */
-function Progress({ total, done }: { total: number; done: number }) {
+/**
+ * One small square per pair: done (ink), the current one (emerald outline),
+ * still to come (empty). Also used by the tutorial (TutorialGame).
+ */
+export function Progress({ total, done }: { total: number; done: number }) {
   return (
     <div className="flex gap-1.5" aria-hidden>
       {Array.from({ length: total }, (_, i) => (

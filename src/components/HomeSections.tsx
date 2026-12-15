@@ -5,7 +5,8 @@
 //   WaysToPlay    "Ways to play": the four ways in, one short row each:
 //                 Classic (no clock), Timed (Survival and Sprint),
 //                 the Daily Weld (with the squares key) and With friends
-//   HomeFaq       "Questions": four tap-to-open answers
+//   HomeFaq       "Questions": tap-to-open answers (the first one links to the
+//                 tutorial, so anyone can replay it)
 //   ClosingBlock  "A new Weld every day." + Play the Daily Weld, then
 //                 "Enjoying Weld? Send it to a friend." + Share Weld
 //
@@ -21,6 +22,7 @@
 // can't drift from the real rules.
 // =============================================================================
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { APP_NAME } from "@/lib/brand";
 import {
@@ -163,6 +165,12 @@ export function HomeFaq() {
         Questions
       </h3>
       <ul className={LIST_CARD}>
+        <Question question="Is there a tutorial?">
+          Yes: three quick pairs, no clock, with {APP_NAME} giving you hints along the way. It takes under a minute.{" "}
+          <Link href="/tutorial" className="font-semibold text-accent-text underline underline-offset-2">
+            Play the tutorial
+          </Link>
+        </Question>
         <Question question="What counts as a word?">
           Any of over 240,000 English words with 3 or more letters, from the ENABLE and SCOWL word lists plus newer words
           and slang from Wiktionary. Names like Slovenia are fine to type, though they never set a daily pair&apos;s

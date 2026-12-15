@@ -28,7 +28,7 @@ import { DAILY_BOARD_KEEP_DAYS } from "@/lib/multiplayer/config";
 export const metadata: Metadata = { title: `Privacy · ${APP_NAME}` };
 
 /** Change this whenever the page's facts change. */
-const LAST_UPDATED = "December 12, 2026";
+const LAST_UPDATED = "December 15, 2026";
 
 /** One part of the page: a heading and a short paragraph. */
 function Part({ title, children }: { title: string; children: ReactNode }) {
@@ -58,8 +58,8 @@ export default function PrivacyPage() {
           </Part>
 
           <Part title="Saved on your device">
-            Your results (including your best scores in the Daily {APP_NAME} archive), streak, high scores, stats, theme
-            and nickname are saved in this browser, on this device only. They don&apos;t leave it, except for what&apos;s
+            Your results (including your best scores in the Daily {APP_NAME} archive), streak, high scores, stats, theme,
+            nickname and whether you&apos;ve done the tutorial are saved in this browser, on this device only. They don&apos;t leave it, except for what&apos;s
             described below. Archive games are never sent anywhere. Clearing your browser&apos;s site data
             deletes them.
           </Part>

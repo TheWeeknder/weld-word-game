@@ -4,6 +4,8 @@
 //   Daily Weld card    -> /daily    (today's puzzle, the same for everyone)
 //   Play classic       -> /solo     (pick a mode: Classic, Survival or Sprint)
 //   Play with friends  -> /friends  (create a room or join one with a code)
+//   Tutorial pop-up    -> /tutorial (first-time players only: TutorialInvite
+//                                    pops up over the page)
 //
 // The top follows Wordle's start screen: the picture (the logo's symbol), a
 // big serif title, then a larger, full-strength description under it. It
@@ -22,6 +24,7 @@ import { AppShell } from "@/components/AppShell";
 import { ClosingBlock, HomeFaq, WaysToPlay } from "@/components/HomeSections";
 import { HomeNav } from "@/components/HomeNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TutorialInvite } from "@/components/TutorialInvite";
 import { WeldSymbol } from "@/components/WeldLogo";
 
 export default function Home() {
@@ -49,6 +52,8 @@ export default function Home() {
         </header>
 
         <HomeNav />
+        {/* First-time players only: pops up over the page (a <dialog>, so where it sits here doesn't matter). */}
+        <TutorialInvite />
       </section>
 
       {/* Below the fold: only seen when you scroll. A bit more space above
