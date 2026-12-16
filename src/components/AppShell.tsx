@@ -8,8 +8,8 @@
 // ("Archive", "Stats", "Dark mode"); phones have no room, so they show only the icons. On phones the ink line under the bar runs edge to edge;
 // from tablet width up (`md:`, 768px) it's only as wide as the column, like
 // the cards below it, so the bar doesn't stretch across a wide window.
-// Used by the landing page, solo (app/solo) and multiplayer (app/friends,
-// app/room/…).
+// Used by the landing page, Classic (app/classic), Other modes (app/modes)
+// and multiplayer rooms (app/room/…).
 //
 // THE WINDOW NEVER SCROLLS: the outer box is exactly as tall as the visible
 // screen (--vvh, kept up to date by useVisualViewportHeight; it shrinks when

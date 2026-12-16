@@ -1,7 +1,7 @@
 "use client";
 // =============================================================================
 // HomeNav — the ways in on the home page: the Daily Weld card, Play classic
-// and Play with friends.
+// (a Classic game at once) and Other modes (Timed and Multiplayer).
 //
 // "Play classic", the main game, is always the one emerald button. The
 // daily card's own button is amber, and until you've played today's Daily
@@ -40,11 +40,11 @@ export function HomeNav() {
   return (
     <nav className="flex w-full max-w-xs flex-col gap-3" aria-label="Choose a mode">
       <DailyCard day={day} saved={saved} place={place} />
-      <LinkButton href="/solo">
-        Play classic
+      <LinkButton href="/classic">
+        Play Classic
       </LinkButton>
-      <LinkButton href="/friends" variant="secondary">
-        Play with friends
+      <LinkButton href="/modes" variant="secondary">
+        Other Modes
       </LinkButton>
     </nav>
   );

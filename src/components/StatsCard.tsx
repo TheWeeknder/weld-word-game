@@ -99,7 +99,7 @@ export function StatsCard({
       </div>
 
       <div className="border-t border-line pt-4">
-        <LinkButton href="/solo" className="w-full">
+        <LinkButton href="/classic" className="w-full">
           Play
         </LinkButton>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 // =============================================================================
 // PlayingScreen — the screen while a round is on: points, the two letters,
-// the countdown and the answer box. Shared by solo (app/solo/page.tsx) and
+// the countdown and the answer box. Shared by solo (SoloGame.tsx) and
 // multiplayer (room/MultiplayerGame.tsx), so both play exactly the same.
 //
 // The countdown follows the game's TIMER (secondsLeft from useGame), not the

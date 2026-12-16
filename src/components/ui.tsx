@@ -288,7 +288,7 @@ export function BackLink({
 
 /**
  * Looks exactly like BackLink, but stays on the same page: for going back a
- * step inside one screen (e.g. from the timed modes to "Pick a mode").
+ * step inside one screen.
  */
 export function BackButton({ onClick, children = "Back" }: { onClick: () => void; children?: ReactNode }) {
   return (
@@ -342,7 +342,7 @@ export function ModeIcon({ name }: { name: keyof typeof MODE_ICON_PATHS }) {
  * (with an optional small icon in a little emerald sticker circle beside it),
  * an optional one-line explanation, its key(s) and (optionally) the bests
  * under them.
- * Used by ModeChoice (Classic / Timed) and ModePicker (Survival / Sprint).
+ * Used by ModePicker (Survival / Sprint) and OtherModes (Multiplayer).
  * Pass a drawn icon (see ModeIcon) as `icon`; it's decoration only.
  */
 export function ModeCard({

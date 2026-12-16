@@ -20,13 +20,13 @@ export interface ZenSummaryProps {
   wordTimes: number[]; // how long each of those words took (ms), same order
   totalMs: number | null; // how long the whole session lasted (ms), or null if unknown
   onPlayAgain: () => void; // another Zen session
-  onPickMode: () => void; // back to the mode screen
+  onHome: () => void; // back to the home page
 }
 
 /** Shown when there's nothing to measure yet (no words found). */
 const NONE = "—";
 
-export function ZenSummary({ words, wordTimes, totalMs, onPlayAgain, onPickMode }: ZenSummaryProps) {
+export function ZenSummary({ words, wordTimes, totalMs, onPlayAgain, onHome }: ZenSummaryProps) {
   const points = scoreFor(words);
   const average = wordTimes.length > 0 ? wordTimes.reduce((sum, ms) => sum + ms, 0) / wordTimes.length : null;
 
@@ -54,8 +54,8 @@ export function ZenSummary({ words, wordTimes, totalMs, onPlayAgain, onPickMode 
 
       <div className="flex w-full max-w-xs flex-col gap-3">
         <Button onClick={onPlayAgain}>Play again</Button>
-        <Button variant="secondary" onClick={onPickMode}>
-          Pick a mode
+        <Button variant="secondary" onClick={onHome}>
+          Home
         </Button>
         <Link href="/stats" className={`${QUIET_BUTTON} justify-center self-center`}>
           See your stats

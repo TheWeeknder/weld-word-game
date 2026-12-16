@@ -2,8 +2,9 @@
 // page.tsx — the landing page ("/"): what the game is, and the ways in.
 //
 //   Daily Weld card    -> /daily    (today's puzzle, the same for everyone)
-//   Play classic       -> /solo     (pick a mode: Classic, Survival or Sprint)
-//   Play with friends  -> /friends  (create a room or join one with a code)
+//   Play classic       -> /classic  (a Classic game starts straight away)
+//   Other modes        -> /modes    (Timed: Survival or Sprint; Multiplayer:
+//                                    create a room or join one with a code)
 //   Tutorial pop-up    -> /tutorial (first-time players only: TutorialInvite
 //                                    pops up over the page)
 //
@@ -17,7 +18,7 @@
 // Almost nothing here needs the browser, so this page is plain HTML that
 // loads instantly. The one exception is the buttons (HomeNav): the Daily Weld
 // card reads today's date and your saved result once the page is open. The
-// word lists only start downloading once you pick a mode.
+// word lists only start downloading once you pick a game.
 // =============================================================================
 
 import { AppShell } from "@/components/AppShell";

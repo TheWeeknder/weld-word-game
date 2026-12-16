@@ -1,19 +1,25 @@
 "use client";
 // =============================================================================
-// solo/page.tsx — single player ("/solo"): pick a mode and play.
+// SoloGame — single player, shared by two pages so nothing is written twice:
+//
+//   /classic  (classic)  -> a Classic game starts straight away (3 · 2 · 1).
+//                           Classic has no clock (the code calls it "zen").
+//   /modes               -> "Other modes": Survival, Sprint and Multiplayer
+//                           (create or join a room), all on one screen. The
+//                           timed games are played right here.
 //
 // This file only decides WHICH screen to show. All the rules live in
 // lib/game (pure logic) and are wired together by the useGame hook.
 //
 //   loading / error -> waiting for the word lists
-//   "setup"         -> pick a mode, in two steps: Classic (no clock; the code's
-//                      "zen") or Timed, which opens Survival (10s/5s/3s per word)
-//                      and Sprint (1 minute)
-//   "playing"       -> score, letters, countdown bar (Zen: stopwatch, Exit, Skip;
-//                      Sprint: Skip), answer box
+//   "setup"         -> /modes: Other modes
+//                      /classic: nothing (the game starts at once)
+//   "playing"       -> score, letters, countdown bar (Classic: stopwatch,
+//                      Exit, Skip; Sprint: Skip), answer box
 //   "over"          -> final points, reason, high scores, play again / home
-//                      (Zen: the session summary instead; Zen has no high scores).
-//                      Every finished game is also counted for the Stats page.
+//                      (Classic: the session summary instead; it has no high
+//                      scores). Every finished game is also counted for the
+//                      Stats page.
 //
 // "use client" = this component runs in the browser, which we need because
 // it uses React hooks and downloads the word lists with fetch().
@@ -21,13 +27,6 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AppShell } from "@/components/AppShell";
-import { GameOver } from "@/components/GameOver";
-import { PlayingScreen } from "@/components/PlayingScreen";
-import { ZenSummary } from "@/components/ZenSummary";
-import { ModeChoice } from "@/components/ModeChoice";
-import { ModePicker } from "@/components/ModePicker";
-import { BackButton, BackLink, ScreenHeader } from "@/components/ui";
 import { useGame } from "@/hooks/useGame";
 import { useHighScores } from "@/hooks/useHighScores";
 import { useStats } from "@/hooks/useStats";
@@ -36,29 +35,36 @@ import { type HighScoreEntry, bestFor, insertScore, rankFor } from "@/lib/game/h
 import { type GameMode, isSprint, isZen, TIMED_MODES } from "@/lib/game/modes";
 import { scoreFor } from "@/lib/game/scoring";
 import { skippedPairs } from "@/lib/game/stats";
+import { GameOver } from "./GameOver";
+import { OtherModes } from "./OtherModes";
+import { PlayingScreen } from "./PlayingScreen";
+import { BackLink, ScreenHeader } from "./ui";
+import { ZenSummary } from "./ZenSummary";
 
-export default function SoloPage() {
+export function SoloGame({ classic = false }: { classic?: boolean }) {
   const router = useRouter();
   const { data, loading, error } = useWordData();
-  const { state, secondsLeft, secondsElapsed, startsAt, start, submit, reset, restart, skip, exit, exampleWords } =
+  const { state, secondsLeft, secondsElapsed, startsAt, start, submit, reset, skip, exit, exampleWords } =
     useGame(data);
-
-  // "Pick a mode" has two steps: Classic / Timed first, then the timed modes.
-  const [setupView, setSetupView] = useState<"choose" | "timed">("choose");
 
   // Next.js keeps this page alive (hidden) when you navigate away, so its
   // state would otherwise still be there when you come back: e.g. the old
   // game-over screen. This cleanup runs whenever the page is hidden and
-  // resets the game, so "Play classic" always opens on the mode options.
-  // (useLayoutEffect: the reset happens before the page is hidden, so the
-  // old screen never flashes on the way back.)
-  useLayoutEffect(
-    () => () => {
-      reset();
-      setSetupView("choose"); // and back to the first step of "Pick a mode"
-    },
-    [reset],
-  );
+  // resets the game, so the page always opens fresh: /modes on its mode
+  // cards, /classic on a new game. (useLayoutEffect: the reset happens before
+  // the page is hidden, so the old screen never flashes on the way back.)
+  useLayoutEffect(() => () => reset(), [reset]);
+
+  // /classic: start a Classic game as soon as the word lists are ready. This
+  // is the one effect that starts a game: arriving on the page (or coming
+  // back to it, which reset it to "setup" above) IS the "Play classic" tap.
+  // Guarded by "setup", so it starts exactly one game each time. (No
+  // dependency list: `start` is a new function every render; the guard is
+  // what keeps it from running twice.)
+  useEffect(() => {
+    if (classic && data && state.phase === "setup") start("zen");
+  });
+
   const { boards, save } = useHighScores();
   const { record } = useStats();
 
@@ -69,13 +75,7 @@ export default function SoloPage() {
   // they're right on the very first render.
   const [boardBeforeGame, setBoardBeforeGame] = useState<HighScoreEntry[]>([]);
 
-  /** The Classic summary's "Pick a mode": back to the first step. */
-  function pickMode() {
-    restart();
-    setSetupView("choose");
-  }
-
-  /** Start a game, remembering the board from before it (Zen has none). */
+  /** Start a game, remembering the board from before it (Classic has none). */
   function startGame(mode: GameMode) {
     setBoardBeforeGame(isZen(mode) ? [] : boards[mode]);
     start(mode);
@@ -126,27 +126,17 @@ export default function SoloPage() {
   const zen = state.mode !== null && isZen(state.mode);
 
   return (
-    <AppShell>
+    <>
       {/* --- Word lists still downloading, or failed --- */}
       {loading && <p className="text-muted">Loading word lists…</p>}
       {error && <p className="text-danger">Could not load the word lists: {error}</p>}
 
-      {/* --- Setup: choose a mode --- */}
-      {data && state.phase === "setup" && setupView === "choose" && (
+      {/* --- Other modes: Survival, Sprint and Multiplayer --- */}
+      {!classic && data && state.phase === "setup" && (
         <section className="flex w-full flex-col items-center gap-8 text-center">
-          <ScreenHeader title="Pick a mode" />
-          <ModeChoice onClassic={() => startGame("zen")} onTimed={() => setSetupView("timed")} />
+          <ScreenHeader title="Other modes" />
+          <OtherModes onPick={startGame} bests={bests} />
           <BackLink />
-        </section>
-      )}
-
-      {/* --- Setup, step 2: the timed modes --- */}
-      {data && state.phase === "setup" && setupView === "timed" && (
-        <section className="flex w-full flex-col items-center gap-8 text-center">
-          <ScreenHeader title="Timed" />
-          {/* No `selected`: tapping a key starts the game at once, so a pre-highlighted mode would only look like a recommendation. */}
-          <ModePicker startsOnTap onPick={startGame} bests={bests} />
-          <BackButton onClick={() => setSetupView("choose")} />
         </section>
       )}
 
@@ -164,14 +154,14 @@ export default function SoloPage() {
         />
       )}
 
-      {/* --- Zen: the session summary after Exit --- */}
+      {/* --- Classic: the session summary after Exit --- */}
       {data && state.phase === "over" && zen && (
         <ZenSummary
           words={state.usedWords}
           wordTimes={state.wordTimes}
           totalMs={state.sessionMs}
           onPlayAgain={playAgain}
-          onPickMode={pickMode}
+          onHome={() => router.push("/")}
         />
       )}
 
@@ -191,6 +181,6 @@ export default function SoloPage() {
           onHome={() => router.push("/")}
         />
       )}
-    </AppShell>
+    </>
   );
 }

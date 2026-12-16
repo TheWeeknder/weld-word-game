@@ -10,9 +10,9 @@ Every correct word scores **one point per letter** ("soaps" = 5, "superheroes" =
 
 ## How to play
 
-The landing page has the **Daily Weld** card (see [below](#the-daily-weld)) and two buttons: **Play classic** and **Play with friends** (live rooms). Scrolling down shows a short **Ways to play** (Classic, Timed, the Daily Weld, With friends), four tap-to-open **Questions**, a closing "A new Weld every day" with **Play the Daily Weld** and **Share Weld** (sends a friend the link), and a footer with links (including a short **Privacy** page, `/privacy`) and the word-list credits.
+The landing page has the **Daily Weld** card (see [below](#the-daily-weld)) and two buttons: **Play classic** and **Other modes** (the timed modes and live rooms with friends). Scrolling down shows a short **Ways to play** (Classic, Timed, the Daily Weld, With friends), four tap-to-open **Questions**, a closing "A new Weld every day" with **Play the Daily Weld** and **Share Weld** (sends a friend the link), and a footer with links (including a short **Privacy** page, `/privacy`) and the word-list credits.
 
-1. Choose **Play classic**, then pick **Classic** (no timer) or **Timed**, which opens the two timed modes, **Survival** and **Sprint** (see below).
+1. Choose **Play classic** to start a **Classic** game (no timer) straight away, or **Other modes**, which has the two timed modes, **Survival** and **Sprint** (see below), and multiplayer.
 2. A quick **3 · 2 · 1** countdown gives you a moment to get ready (in multiplayer everyone's ends at the same moment). The letters and the clock appear when it's over.
 3. Type a word that **starts** with the first letter and **ends** with the second, then press Enter.
 
@@ -75,7 +75,7 @@ One board per day, kept on the room server (the same Cloudflare server as multip
 
 ### Playing with friends
 
-Choose **Play with friends**, then **Create a room**, and share the room with up to 5 friends. The easiest way is the **QR code** at the top of the waiting room: they scan it with their phone camera and pick a nickname. Under **Other ways to join** are the 5-letter code (friends choose **Play with friends** and type it under **Have a code?**) and **Copy invite link**. The first player in the room is the host: they choose the mode (Survival 10s/5s/3s or the 1-minute Sprint) and press **Start game**.
+Choose **Other modes**, then **Create a room** in the Multiplayer card, and share the room with up to 5 friends. The easiest way is the **QR code** at the top of the waiting room: they scan it with their phone camera and pick a nickname. Under **Other ways to join** are the 5-letter code (friends choose **Other modes** and type it under **Have a code?**) and **Copy invite link**. The first player in the room is the host: they choose the mode (Survival 10s/5s/3s or the 1-minute Sprint) and press **Start game**.
 
 Everyone then gets the **same letter pairs in the same order** and plays their own game, with the others' scores shown live above the letters.
 - **Survival (Streak):** each player has their own timer and 2 lives (everyone's hearts show above the letters). A wrong first or last letter, or running out of time, costs a life and gives you new letters; losing the last one knocks you out. Too-short or repeated words, and words that aren't in the dictionary, are only warnings. When everyone is out, the **most points wins** (on equal points, whoever lasted longer).
@@ -207,7 +207,7 @@ src/
   lib/node/            read the same lists from disk (for tests and scripts)
   hooks/               React glue: useGame, useDaily, useCountdown, useWordData, useHighScores, useStats, useDailyBook, useDailyBoard, useToday, useRoom
   components/          what you see: letters, timer bar, answer box, game over, the daily, room lobby
-  app/                 Next.js pages: / (landing), /solo, /daily, /stats, /friends, /room/<code>; plus icons and manifest
+  app/                 Next.js pages: / (landing), /classic, /modes (other modes; /solo and /friends redirect here), /daily, /stats, /room/<code>; plus icons and manifest
 party/                 the room server (Cloudflare Durable Objects via PartyServer): one per room code
                        (server.ts) and one per day for the daily board (dailyBoard.ts)
 tests/                 Vitest unit tests (lib/game and lib/multiplayer)

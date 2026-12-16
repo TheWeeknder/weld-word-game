@@ -8,8 +8,7 @@
 //
 // Used in two places, with the SAME cards so the timed choices always look
 // and read the same:
-// - Solo, the second step of "Pick a mode" (after tapping "Timed" in
-//   ModeChoice), with `startsOnTap`: tapping a key starts the game at once,
+// - Solo, on the "Other modes" screen (OtherModes), with `startsOnTap`: tapping a key starts the game at once,
 //   so every key is solid emerald (there's no "chosen" state to show). Solo
 //   also shows your saved best points right under each key (trophy + number,
 //   in emerald: good news), so you can see at a glance which mode you're
@@ -17,8 +16,8 @@
 // - The multiplayer waiting room (host only), with `selected`: tapping only
 //   CHOOSES (the host presses Start afterwards), so keys are paper coloured
 //   and the chosen one turns emerald. The room starts on 10s (see Lobby.tsx).
-// (Classic, the no-clock mode, is offered by ModeChoice instead; rooms never
-// play it.)
+// (Classic, the no-clock mode, is the home page's "Play classic" instead;
+// rooms never play it.)
 // =============================================================================
 
 import { SURVIVAL_LIVES, TIME_LIMITS } from "@/lib/game/config";

@@ -2,7 +2,7 @@
 // =============================================================================
 // GameOver — why the game ended, the final score, the high score board,
 // example words, and two ways to continue: play again in the same mode, or
-// go back home (to pick a different mode or play with friends).
+// go back home (to pick a different mode, or play Classic or with friends).
 //
 // The big number is the POINTS (one per letter of every accepted word).
 // Under it, one stamped card split into cells: your streak (or word count

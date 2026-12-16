@@ -142,7 +142,7 @@ export function TutorialGame() {
               One puzzle a day, the same for everyone, with a global board.
             </ExploreRow>
             <ExploreRow
-              href="/solo"
+              href="/classic"
               title="Classic."
               icon={
                 <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z" />
@@ -151,7 +151,7 @@ export function TutorialGame() {
               On your own, at your own pace.
             </ExploreRow>
             <ExploreRow
-              href="/solo"
+              href="/modes"
               title="Sprint."
               icon={
                 <>
@@ -163,7 +163,7 @@ export function TutorialGame() {
               Against the clock: as many words as you can.
             </ExploreRow>
             <ExploreRow
-              href="/friends"
+              href="/modes"
               title="Play with friends."
               icon={
                 <>
