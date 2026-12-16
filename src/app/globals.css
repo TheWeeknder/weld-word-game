@@ -232,12 +232,13 @@ body {
 }
 
 /* --- The Daily nudge (components/DailyCard.tsx) --------------------------------
-   Until today's Daily Weld is played, "Play daily challenge" gives a quick
-   hop every second, like a stamp bouncing, so the eye goes to it first. It
+   Until today's Daily Weld is played, the whole Daily Weld card gives a
+   quick hop every second, like a stamp bouncing, so the eye goes to it first. It
    rests a moment between hops; the hop itself is short and lands with a
    small overshoot. It animates `transform`, which
    doesn't clash with the press (that uses the separate `translate` property).
-   It holds still under the cursor or a finger, and never runs with "reduce
+   It holds still under the cursor or a finger (or while its button has
+   keyboard focus), and never runs with "reduce
    motion" (it only exists inside the no-preference query). */
 @keyframes nudge-hop {
   0%,
@@ -260,7 +261,7 @@ body {
     animation: nudge-hop 1s ease-in-out 0.5s infinite;
   }
   .nudge-hop:hover,
-  .nudge-hop:focus-visible,
+  .nudge-hop:focus-within,
   .nudge-hop:active {
     animation: none;
   }

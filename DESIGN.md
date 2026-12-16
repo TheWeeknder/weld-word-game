@@ -63,7 +63,7 @@ Colours are CSS variables with a light and a dark value, so one class works in b
 | `accent-text` → `text-accent-text` | emerald-700 | emerald-400 | Small green text ("Best: 12", "starts with" once matched) |
 | `danger` → `text-danger`, `bg-danger`, `border-danger` | red-700 | red-400 | Problems only: wrong word, errors, the last 30% of the timer. (red-700 in light: red-600 is only 4.1:1 on cream) |
 | `warning-text` → `text-warning-text` | amber-800 | amber-400 | Heads-up notices: connection lost, the localhost tip |
-| `near` → `bg-near` | amber-400 | amber-400 | The Daily Weld's "close" square (🟨), always inside an ink outline. A fill, never text |
+| `near` → `bg-near` | amber-400 | amber-400 | The Daily Weld's "close" square (🟨) and the home page's "Play daily challenge" button, always inside an ink outline. A fill, never text |
 
 **Rules**
 - Emerald is for the main action and good news. Red is only for problems.
@@ -145,7 +145,7 @@ Use these instead of repeating the classes:
 | `SectionHeading` | A serif `text-section` heading above a list, card or picker |
 | `INK_EDGE` | The 2px ink outline |
 | `CARD` | A card: `rounded-card bg-panel shadow-stamp-lg` + `INK_EDGE` (mode cards, stats card) |
-| `Button` / `LinkButton` | Stamped buttons (`BUTTON_BASE`): `primary` = `bg-accent text-on-accent`, `secondary` = `bg-panel`. Focus ring, hover, press and a faded disabled state built in |
+| `Button` / `LinkButton` | Stamped buttons (`BUTTON_BASE`): `primary` = `bg-accent text-on-accent`, `secondary` = `bg-panel`, `daily` = `bg-near text-on-accent` (only the home page's Daily Weld button, so emerald stays "Play classic"). Focus ring, hover, press and a faded disabled state built in |
 | `CHOICE_KEY` + `CHOICE_KEY_STATE` | A small stamped key picked from a set (the mode keys). `idle` = `bg-panel`, `selected` = emerald (the lobby). `action` = emerald from the start, for keys that act when tapped (solo) |
 | `LIST_CARD` | A list in a stamped card (`shadow-stamp`) with thin `divide-line` rows (high scores, players, standings) |
 | `INPUT_BASE` + `INPUT_BORDER` | A paper text box with an ink outline and stamp; the stamp turns emerald while focused, red after a wrong try |
@@ -185,7 +185,7 @@ Two more pieces live in their own files:
 - **Daily tab** (`DailyStatsCard`, last tab): the same card layout with Played · Current streak · Best streak, then All-green days · Best score, and a "Pairs that beat the average" chart (rows 7/7 down to 0/7, the latest day highlighted); its button is "Play today's" (→ `/daily`).
 
 ### Daily Weld (`/daily`)
-- **Home card** (`DailyCard`, inside `HomeNav`): a `CARD` above Play classic, serif title "Daily Weld #42". Not played: a tilted `STICKER` "Today", one line of copy and an emerald "Play daily challenge" (which hops now and then until you've played today's Daily: see Motion). Played: points, a small `RatingRow` with your board place ("#42 of 1,203", `text-sm text-muted`, right-aligned; left out when you're not on the board or it can't be reached), "Next Weld in 05:12:09" and a secondary "See today's result". **One emerald button at the top of the home page:** the daily's before you've played today, Play classic's after. (The closing block far below has its own emerald "Play the Daily Weld"; the two are never on screen together.)
+- **Home card** (`DailyCard`, inside `HomeNav`): a `CARD` above Play classic, serif title "Daily Weld #42". Not played: a tilted `STICKER` "Today", one line of copy and an amber "Play daily challenge" (Button's `daily` variant); the whole card hops now and then until you've played today's Daily (see Motion). Played: points, a small `RatingRow` with your board place ("#42 of 1,203", `text-sm text-muted`, right-aligned; left out when you're not on the board or it can't be reached), "Next Weld in 05:12:09" and a secondary "See today's result". **One emerald button at the top of the home page:** always Play classic, the main game. (The closing block far below has its own emerald "Play the Daily Weld"; the two are never on screen together.)
 - **Home, below the fold** (`HomeSections`, `SiteFooter`): only seen when you scroll; the top still fits the screen. In order:
   - **"Ways to play":** a `SectionHeading`-style serif heading over a `LIST_CARD` with four rows (Solo, Timed, The Daily Weld with the `RatingKey`, With friends). Each row has a `RuleIcon` and a bold lead, in `text-sm`.
   - **"Questions":** a `LIST_CARD` of native `<details>` rows. The summary is `font-semibold`, tinted `bg-surface-muted` on hover, with an emerald "+" that turns 45° into "×" when open; the answer is `text-sm`.
@@ -217,7 +217,7 @@ Animations use `motion/react` or CSS transitions. They are skipped (or reduced t
 | Countdown number | Spring (`stiffness: 420, damping: 22`), from 1.6× and −14° | `StartCountdown` |
 | New best / high score | Spring (`stiffness: 400, damping: 15`); the sticker lands with a twist to −3° | `GameOver` |
 | Dialog opens | Scale 0.95 → 1 and fade, `200ms ease-snap`; the backdrop fades in. Reduce motion: fade only | `.dialog-pop` in `globals.css` |
-| Daily nudge | Until today's Daily is played, the home card's "Play daily challenge" hops every second (up 7px, lands with a small bounce; still on hover/press). None with reduce motion | `.nudge-hop` in `globals.css`, on `DailyCard`'s Play button |
+| Daily nudge | Until today's Daily is played, the whole home Daily card hops every second (up 7px, lands with a small bounce; still on hover/press or while its button has focus). None with reduce motion | `.nudge-hop` in `globals.css`, on `DailyCard`'s section |
 | Long word (5+ letters) | "Stamp confetti" bursts out of the two letter tiles: small squares, strips and dots in `accent` / `near` / `paper`, each with a 2px ink outline. Their path is a little physics (a throw, air drag and gravity, sampled into keyframes and played linearly): up and out, a smooth turn over at the top, then a gentle fluttering drift down as they fade, 1.3–1.6s. Bigger for longer words (`CELEBRATION_LEVELS`); 9+ letters also gets a tilted "Great weld!" `STICKER`. Never blocks taps; none with reduce motion | `Confetti` |
 | Wrong answer | Horizontal shake | `SHAKE_X` / `SHAKE_DURATION` in `src/components/shake.ts` |
 | CSS transitions | `ease-snap` + `duration-150` | Hovers and small changes |

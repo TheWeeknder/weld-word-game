@@ -75,6 +75,9 @@ export const BUTTON_VARIANTS = {
   primary: "bg-accent text-on-accent hover:bg-emerald-400",
   // The other choices: a paper card, a little darker on hover.
   secondary: "bg-panel hover:bg-surface-muted",
+  // The Daily Weld's play button: amber with dark text, so emerald stays
+  // Classic's (the main game) and the Daily still stands out.
+  daily: "bg-near text-on-accent hover:bg-amber-300",
 } as const;
 
 /**

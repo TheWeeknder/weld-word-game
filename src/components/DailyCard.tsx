@@ -16,11 +16,12 @@
 // your place on today's global board; it's left out when you aren't on it
 // or the board can't be reached.
 //
-// THE NUDGE: until you've played today's Daily Weld, "Play daily challenge"
-// gives a quick hop every second (.nudge-hop in globals.css), so your
-// eye goes to it first. Once today's run is done the button becomes "See
-// today's result" and stops hopping, until the next day's puzzle. It never
-// runs with "reduce motion".
+// THE NUDGE: until you've played today's Daily Weld, the whole card gives a
+// quick hop every second (.nudge-hop in globals.css), so your eye goes to it
+// first. Its "Play daily challenge" button is amber (Button's "daily"
+// variant): emerald is kept for "Play classic", the main game. Once today's
+// run is done the button becomes "See today's result" and the card stops
+// hopping, until the next day's puzzle. It never runs with "reduce motion".
 // =============================================================================
 
 import { DAILY_SECONDS, DAILY_TIER_PLAN } from "@/lib/game/config";
@@ -41,7 +42,10 @@ export function DailyCard({ day, saved, place }: DailyCardProps) {
   const title = day ? `Daily Weld #${puzzleNumber(day)}` : "Daily Weld";
 
   return (
-    <section className={`flex w-full flex-col gap-3 p-4 text-left ${CARD}`} aria-labelledby="daily-card-title">
+    <section
+      className={`flex w-full flex-col gap-3 p-4 text-left ${CARD} ${saved ? "" : "nudge-hop"}`}
+      aria-labelledby="daily-card-title"
+    >
       <div className="flex items-center justify-between gap-2">
         <h3 id="daily-card-title" className="font-display text-section">
           {title}
@@ -73,7 +77,7 @@ export function DailyCard({ day, saved, place }: DailyCardProps) {
             The same {DAILY_TIER_PLAN.length} pairs for everyone. {DAILY_SECONDS / 60} minutes to find the longest words
             you can.
           </p>
-          <LinkButton href="/daily" className="nudge-hop w-full">
+          <LinkButton href="/daily" variant="daily" className="w-full">
             Play daily challenge
           </LinkButton>
         </>
