@@ -1,13 +1,16 @@
-// Tests for the first-time tutorial: three fixed pairs, the first with its
-// word given; steps 2 and 3 need 5+ letters (a shorter good word stays on the
-// pair, nudges, and unlocks the hint); mistakes only warn; the hint words are
-// real and long enough; and only true first-timers are offered it.
+// Tests for the first-time tutorial: three fixed pairs, the first and last
+// with their word suggested (the last a very long one); steps 2 and 3 need 5+
+// letters (a shorter good word stays on the pair, nudges, and unlocks the
+// hint); after the last word a "Good job!" pause waits for FINISH; mistakes
+// only warn; the hint words are real and long enough; and only true
+// first-timers are offered it.
 import { describe, expect, it } from "vitest";
 import { celebrationFor } from "@/lib/game/celebration";
 import {
   TUTORIAL,
   type TutorialAction,
   type TutorialState,
+  allPairsDone,
   canShowHint,
   currentStep,
   initialTutorialState,
@@ -51,13 +54,36 @@ describe("the tutorial", () => {
     expect(tutorialReducer(state, { type: "SHOW_HINT" })).toBe(state);
   });
 
-  it("5+ letters moves on (with confetti), and three steps finish it", () => {
-    const state = run(word("cat"), word("smile"), word("board"));
-    expect(isFinished(state)).toBe(true);
-    expect(currentStep(state)).toBeNull();
-    expect(state.words).toEqual(["cat", "smile", "board"]);
+  it("step 3 suggests brokenhearted straight away, for the biggest confetti", () => {
+    const state = run(word("cat"), word("smile"));
+    expect(currentStep(state)?.hint).toBe("brokenhearted");
+    expect(state.hintShown).toBe(true);
+    expect(canShowHint(state)).toBe(false); // already on screen
+    expect(celebrationFor("brokenhearted")?.sticker).toBe(true);
+  });
+
+  it("any 5+ letter word still passes step 3", () => {
+    expect(allPairsDone(run(word("cat"), word("smile"), word("board")))).toBe(true);
+  });
+
+  it("5+ letters moves on (with confetti); after three steps a Good job pause waits for FINISH", () => {
+    const paused = run(word("cat"), word("smile"), word("brokenhearted"));
+    expect(allPairsDone(paused)).toBe(true);
+    expect(isFinished(paused)).toBe(false); // the confetti gets to play first
+    expect(currentStep(paused)).toBeNull();
+    expect(paused.words).toEqual(["cat", "smile", "brokenhearted"]);
     expect(celebrationFor("smile")).not.toBeNull();
-    expect(tutorialReducer(state, word("bread"))).toBe(state); // nothing after the end
+    expect(tutorialReducer(paused, word("bread"))).toBe(paused); // no more words
+    expect(canShowHint(paused)).toBe(false);
+
+    const finished = tutorialReducer(paused, { type: "FINISH" });
+    expect(isFinished(finished)).toBe(true);
+    expect(tutorialReducer(finished, { type: "FINISH" })).toBe(finished);
+  });
+
+  it("FINISH does nothing before every pair is done", () => {
+    const state = run(word("cat"));
+    expect(tutorialReducer(state, { type: "FINISH" })).toBe(state);
   });
 
   it("a mistake only warns and shakes the box; a too-short good word never shakes it", () => {

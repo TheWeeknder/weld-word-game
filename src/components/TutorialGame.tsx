@@ -7,9 +7,12 @@
 //                letter tiles and the answer box. No clock.
 //                  1. C…t  "Try cat!" (the word is given)
 //                  2. S…e  "Now go long: 5 or more letters" -> confetti
-//                  3. B…d  5+ letters again
+//                  3. B…d  "Longer words score more… Try brokenhearted!"
 //                A good word that's too short stays on the pair with a nudge
 //                and a Hint button (the rules: lib/game/tutorial.ts).
+//   good job  -> after the last word, the same screen stays up so the big
+//                confetti gets to play: Weld says "Good job!" and a
+//                "Finish tutorial" button takes the answer box's place.
 //   finished  -> "You're ready!", your three words, and where to go next:
 //                the Daily Weld, Classic, Sprint and playing with friends.
 //                Reaching it remembers "done", so the home page's pop-up
@@ -32,6 +35,7 @@ import { normalizeWord } from "@/lib/game/normalize";
 import { scoreFor, wordPoints } from "@/lib/game/scoring";
 import {
   TUTORIAL,
+  allPairsDone,
   canShowHint,
   currentStep,
   initialTutorialState,
@@ -45,7 +49,7 @@ import { Progress } from "./DailyPlayingScreen";
 import { LetterPair, LetterTile } from "./LetterPair";
 import { RuleIcon } from "./RuleParts";
 import { ScoreCounter } from "./ScoreCounter";
-import { BackLink, INK_EDGE, LIST_CARD, LinkButton, QUIET_BUTTON, ScreenHeader, SectionHeading } from "./ui";
+import { BackLink, Button, INK_EDGE, LIST_CARD, LinkButton, QUIET_BUTTON, ScreenHeader, SectionHeading } from "./ui";
 import { WeldSymbol } from "./WeldLogo";
 
 /** A letter as the tiles show it, in bold, for the coach's sentences. */
@@ -186,10 +190,11 @@ export function TutorialGame() {
   if (!data) return <p className="text-muted">Loading the tutorial…</p>;
   const validation = data.validation;
 
-  // --- Playing a step ------------------------------------------------------------
+  // --- Playing a step (or the "Good job!" pause after the last one) -------------
   const step = currentStep(state);
-  if (!step) return null;
-  const pair = step.pair;
+  const pairsDone = allPairsDone(state);
+  const shownStep = step ?? TUTORIAL[TUTORIAL.length - 1]; // the pause keeps the last pair on screen
+  const pair = shownStep.pair;
   const start = displayStart(pair);
   const end = displayEnd(pair);
   const lastWord = state.words.at(-1);
@@ -208,13 +213,17 @@ export function TutorialGame() {
   const hint = state.hintShown && (
     <>
       {" "}
-      Try <strong className="font-sans">{step.hint}</strong>!
+      Try <strong className="font-sans">{shownStep.hint}</strong>!
     </>
   );
-  const coaching = state.nudge ? (
+  const coaching = pairsDone ? (
+    <>
+      <strong>Good job!</strong>
+    </>
+  ) : state.nudge ? (
     <>
       Good word, but <strong className="font-sans">{state.nudge.word}</strong> is only {state.nudge.word.length} letters.
-      Try {step.minLetters} or more!{hint}
+      Try {shownStep.minLetters} or more!{hint}
     </>
   ) : state.step === 0 ? (
     <>
@@ -223,12 +232,12 @@ export function TutorialGame() {
     </>
   ) : state.step === 1 ? (
     <>
-      Nice weld! Every letter is a point. Now go long: a word with <strong>{step.minLetters} or more letters</strong>.
+      Nice weld! Every letter is a point. Now go long: a word with <strong>{shownStep.minLetters} or more letters</strong>.
       {hint}
     </>
   ) : (
     <>
-      That&apos;s the spirit! One more: <strong>{step.minLetters}+ letters</strong> again.{hint}
+      Longer words score more and get <strong>more confetti</strong>.{hint}
     </>
   );
 
@@ -241,7 +250,7 @@ export function TutorialGame() {
       <ScoreCounter
         points={scoreFor(state.words)}
         words={state.words.length}
-        wordsText={`Pair ${state.step + 1} of ${TUTORIAL.length}`}
+        wordsText={`Pair ${Math.min(state.step + 1, TUTORIAL.length)} of ${TUTORIAL.length}`}
         lastWordPoints={lastWord ? wordPoints(lastWord) : undefined}
       />
       <Coach
@@ -256,15 +265,21 @@ export function TutorialGame() {
         {coaching}
       </Coach>
       <div className="relative">
-        <LetterPair pair={pair} matched={matchedEnds(typed, pair)} />
+        <LetterPair pair={pair} matched={pairsDone ? { start: true, end: true } : matchedEnds(typed, pair)} />
         <Confetti burst={state.words.length} level={celebrationFor(lastWord ?? null)} />
       </div>
-      <AnswerInput
-        onSubmit={submit}
-        warning={state.warning ? explainWarning(state.warning, pair) : null}
-        shakeKey={state.warningCount}
-        onTextChange={setTyped}
-      />
+      {pairsDone ? (
+        <Button className="w-full" onClick={() => dispatch({ type: "FINISH" })}>
+          Finish tutorial
+        </Button>
+      ) : (
+        <AnswerInput
+          onSubmit={submit}
+          warning={state.warning ? explainWarning(state.warning, pair) : null}
+          shakeKey={state.warningCount}
+          onTextChange={setTyped}
+        />
+      )}
     </section>
   );
 }

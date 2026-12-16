@@ -140,15 +140,18 @@ export const HIGH_SCORE_LIMIT = 5;
 /**
  * The first-time tutorial ("/tutorial", see tutorial.ts): three fixed pairs.
  * `pair` is the start and end letter ("ct" = C…t), `hint` a word Weld can
- * suggest, and `minLetters` the shortest word that passes the step. Step 1
- * gives its word straight away (super easy); steps 2 and 3 ask for 5+
- * letters, so the player sees the confetti (CELEBRATION_LEVELS). The hints
- * must stay valid words long enough for their step (a test checks).
+ * suggest, `minLetters` the shortest word that passes the step, and
+ * `suggest` whether the hint is on screen from the start (otherwise it only
+ * appears after a too-short try). Step 1 gives its word straight away (super
+ * easy); steps 2 and 3 ask for 5+ letters, so the player sees the confetti
+ * (CELEBRATION_LEVELS), and step 3 suggests a very long word to show off the
+ * biggest party. The hints must stay valid words long enough for their step
+ * (a test checks).
  */
-export const TUTORIAL_STEPS: readonly { pair: string; hint: string; minLetters: number }[] = [
-  { pair: "ct", hint: "cat", minLetters: 3 },
-  { pair: "se", hint: "smile", minLetters: 5 },
-  { pair: "bd", hint: "board", minLetters: 5 },
+export const TUTORIAL_STEPS: readonly { pair: string; hint: string; minLetters: number; suggest: boolean }[] = [
+  { pair: "ct", hint: "cat", minLetters: 3, suggest: true },
+  { pair: "se", hint: "smile", minLetters: 5, suggest: false },
+  { pair: "bd", hint: "brokenhearted", minLetters: 5, suggest: true },
 ];
 
 /**

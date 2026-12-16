@@ -4,8 +4,11 @@
 //
 //   step 0  C…t  super easy: Weld gives the word straight away ("Try cat")
 //   step 1  S…e  any valid word of 5+ letters, so you see the confetti
-//   step 2  B…d  5+ letters again
-//   step 3       finished: "You're ready!"
+//   step 2  B…d  5+ letters, and Weld suggests a very long word
+//                ("Try brokenhearted") for the biggest confetti
+//   step 3       all pairs done: a "Good job!" pause on the same screen, so
+//                the confetti gets to play, with a "Finish tutorial" button
+//   finished     (after FINISH) "You're ready!"
 //
 // A valid word that's TOO SHORT for the step doesn't fail: you stay on the
 // same pair, Weld nudges you ("only 4 letters, try 5 or more"), and the Hint
@@ -24,25 +27,28 @@
 import { TUTORIAL_STEPS } from "./config";
 import type { LetterPair, Warning } from "./types";
 
-/** One step of the tutorial: its pair, a hint word, and the shortest word that passes. */
+/** One step of the tutorial: its pair, a hint word, the shortest word that passes, and whether the hint shows from the start. */
 export interface TutorialStep {
   pair: LetterPair;
   hint: string;
   minLetters: number;
+  suggest: boolean;
 }
 
 /** The steps, from config ("ct" -> { start: "c", end: "t" }). */
-export const TUTORIAL: readonly TutorialStep[] = TUTORIAL_STEPS.map(({ pair, hint, minLetters }) => ({
+export const TUTORIAL: readonly TutorialStep[] = TUTORIAL_STEPS.map(({ pair, hint, minLetters, suggest }) => ({
   pair: { start: pair[0], end: pair[1] },
   hint,
   minLetters,
+  suggest,
 }));
 
 export interface TutorialState {
-  step: number; // 0, 1, 2 = playing that step; TUTORIAL.length = finished
+  step: number; // 0, 1, 2 = playing that step; TUTORIAL.length = all pairs done ("Good job!")
+  finished: boolean; // "Finish tutorial" was pressed: the "You're ready!" screen
   words: string[]; // the accepted words, one per finished step
   shortTries: number; // valid but too-short words on THIS step
-  hintShown: boolean; // the hint word is on screen (step 0 starts with it)
+  hintShown: boolean; // the hint word is on screen (from the start on steps that `suggest` it)
   nudge: { word: string } | null; // the last too-short word, for "only 4 letters…"
   warning: Warning | null; // the latest mistake (shown under the answer box)
   warningCount: number; // goes up on every mistake, so the box shakes EVERY time (a nudge never shakes: it was a good word)
@@ -52,37 +58,48 @@ export type TutorialAction =
   | { type: "SUBMIT_CORRECT"; word: string } // a valid word for the current pair
   | { type: "WARN"; warning: Warning } // a mistake: same pair
   | { type: "SHOW_HINT" } // reveal the hint word (once it's allowed: see canShowHint)
+  | { type: "FINISH" } // "Finish tutorial": only once every pair is done
   | { type: "RESET" }; // back to the start
 
 /** The very start: step 0, with its word already suggested. */
 export const initialTutorialState: TutorialState = {
   step: 0,
+  finished: false,
   words: [],
   shortTries: 0,
-  hintShown: true,
+  hintShown: TUTORIAL[0].suggest,
   nudge: null,
   warning: null,
   warningCount: 0,
 };
 
-/** The step being played, or null once finished. */
+/** The step being played, or null once every pair is done. */
 export function currentStep(state: TutorialState): TutorialStep | null {
   return TUTORIAL[state.step] ?? null;
 }
 
-export function isFinished(state: TutorialState): boolean {
+/** Every pair has its word: the "Good job!" pause (or later). */
+export function allPairsDone(state: TutorialState): boolean {
   return state.step >= TUTORIAL.length;
 }
 
-/** The Hint button shows once a too-short word was typed (step 0 shows its hint anyway). */
+/** "Finish tutorial" was pressed: time for "You're ready!". */
+export function isFinished(state: TutorialState): boolean {
+  return state.finished;
+}
+
+/** The Hint button shows once a too-short word was typed (unless the hint is already on screen). */
 export function canShowHint(state: TutorialState): boolean {
-  return !isFinished(state) && !state.hintShown && state.shortTries > 0;
+  return !allPairsDone(state) && !state.hintShown && state.shortTries > 0;
 }
 
 export function tutorialReducer(state: TutorialState, action: TutorialAction): TutorialState {
   if (action.type === "RESET") return initialTutorialState;
+  if (action.type === "FINISH") {
+    return allPairsDone(state) && !state.finished ? { ...state, finished: true } : state;
+  }
   const step = currentStep(state);
-  if (!step) return state; // finished: nothing else happens
+  if (!step) return state; // all pairs done: only FINISH (or RESET) does anything now
 
   switch (action.type) {
     case "SUBMIT_CORRECT":
@@ -100,7 +117,7 @@ export function tutorialReducer(state: TutorialState, action: TutorialAction): T
         step: state.step + 1,
         words: [...state.words, action.word],
         shortTries: 0,
-        hintShown: false, // the next steps make you find your own word first
+        hintShown: TUTORIAL[state.step + 1]?.suggest ?? false, // some steps suggest their word straight away
         nudge: null,
         warning: null,
       };
