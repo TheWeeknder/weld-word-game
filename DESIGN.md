@@ -63,7 +63,7 @@ Colours are CSS variables with a light and a dark value, so one class works in b
 | `accent-text` → `text-accent-text` | emerald-700 | emerald-400 | Small green text ("Best: 12", "starts with" once matched) |
 | `danger` → `text-danger`, `bg-danger`, `border-danger` | red-700 | red-400 | Problems only: wrong word, errors, the last 30% of the timer. (red-700 in light: red-600 is only 4.1:1 on cream) |
 | `warning-text` → `text-warning-text` | amber-800 | amber-400 | Heads-up notices: connection lost, the localhost tip |
-| `near` → `bg-near` | amber-400 | amber-400 | The Daily Weld's "close" square (🟨) and the home page's "Play daily challenge" button, always inside an ink outline. A fill, never text |
+| `near` → `bg-near` | amber-400 | amber-400 | The Daily Weld's "close" square (🟨) and the home page Daily card's "Today" sticker and "Play daily challenge" button, always inside an ink outline. A fill, never text |
 
 **Rules**
 - Emerald is for the main action and good news. Red is only for problems.
@@ -149,7 +149,7 @@ Use these instead of repeating the classes:
 | `CHOICE_KEY` + `CHOICE_KEY_STATE` | A small stamped key picked from a set (the mode keys). `idle` = `bg-panel`, `selected` = emerald (the lobby). `action` = emerald from the start, for keys that act when tapped (solo) |
 | `LIST_CARD` | A list in a stamped card (`shadow-stamp`) with thin `divide-line` rows (high scores, players, standings) |
 | `INPUT_BASE` + `INPUT_BORDER` | A paper text box with an ink outline and stamp; the stamp turns emerald while focused, red after a wrong try |
-| `STICKER` | A small emerald label with an ink outline (`rounded-key bg-accent text-on-accent`): "Host" (tilted `-rotate-3`), "New high score! #2" (tilted, with a stamp) |
+| `STICKER` | A small emerald label with an ink outline (`rounded-key bg-accent text-on-accent`): "Host" (tilted `-rotate-3`), "New high score! #2" (tilted, with a stamp). `DAILY_STICKER` is the same in amber (`bg-near`), only for the home Daily card's "Today" |
 | `QUIET_BUTTON` | Back / Exit / "Not now": a 44px pill with no fill; an ink outline appears on hover |
 | `OUTLINE_BUTTON` | Skip (Zen, Sprint, the daily): the same 44px pill with its ink outline always shown, so it's easy to spot mid-game; hover / press tint it `bg-surface-muted` |
 | `ICON_BUTTON` + `NAV_LABEL` | The top bar's stats and light/dark buttons: an ink ring on hover. Round 44px icons on phones; from `md:` up a pill with a word beside the icon (`NAV_LABEL`: Atkinson `text-base font-bold`, hidden below `md:`) |
@@ -185,7 +185,7 @@ Two more pieces live in their own files:
 - **Daily tab** (`DailyStatsCard`, last tab): the same card layout with Played · Current streak · Best streak, then All-green days · Best score, and a "Pairs that beat the average" chart (rows 7/7 down to 0/7, the latest day highlighted); its button is "Play today's" (→ `/daily`).
 
 ### Daily Weld (`/daily`)
-- **Home card** (`DailyCard`, inside `HomeNav`): a `CARD` above Play classic, serif title "Daily Weld #42". Not played: a tilted `STICKER` "Today", one line of copy and an amber "Play daily challenge" (Button's `daily` variant); the whole card hops now and then until you've played today's Daily (see Motion). Played: points, a small `RatingRow` with your board place ("#42 of 1,203", `text-sm text-muted`, right-aligned; left out when you're not on the board or it can't be reached), "Next Weld in 05:12:09" and a secondary "See today's result". **One emerald button at the top of the home page:** always Play classic, the main game. (The closing block far below has its own emerald "Play the Daily Weld"; the two are never on screen together.)
+- **Home card** (`DailyCard`, inside `HomeNav`): a `CARD` above Play classic, serif title "Daily Weld #42". Not played: a tilted amber `DAILY_STICKER` "Today", one line of copy and an amber "Play daily challenge" (Button's `daily` variant); the whole card hops now and then until you've played today's Daily (see Motion). Played: points, a small `RatingRow` with your board place ("#42 of 1,203", `text-sm text-muted`, right-aligned; left out when you're not on the board or it can't be reached), "Next Weld in 05:12:09" and a secondary "See today's result". **One emerald button at the top of the home page:** always Play classic, the main game. (The closing block far below has its own emerald "Play the Daily Weld"; the two are never on screen together.)
 - **Home, below the fold** (`HomeSections`, `SiteFooter`): only seen when you scroll; the top still fits the screen. In order:
   - **"Ways to play":** a `SectionHeading`-style serif heading over a `LIST_CARD` with four rows (Solo, Timed, The Daily Weld with the `RatingKey`, With friends). Each row has a `RuleIcon` and a bold lead, in `text-sm`.
   - **"Questions":** a `LIST_CARD` of native `<details>` rows. The summary is `font-semibold`, tinted `bg-surface-muted` on hover, with an emerald "+" that turns 45° into "×" when open; the answer is `text-sm`.

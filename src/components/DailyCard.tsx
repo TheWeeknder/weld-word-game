@@ -18,8 +18,9 @@
 //
 // THE NUDGE: until you've played today's Daily Weld, the whole card gives a
 // quick hop every second (.nudge-hop in globals.css), so your eye goes to it
-// first. Its "Play daily challenge" button is amber (Button's "daily"
-// variant): emerald is kept for "Play classic", the main game. Once today's
+// first. Its "Today" sticker and "Play daily challenge" button are amber
+// (DAILY_STICKER, Button's "daily" variant): emerald is kept for "Play
+// classic", the main game. Once today's
 // run is done the button becomes "See today's result" and the card stops
 // hopping, until the next day's puzzle. It never runs with "reduce motion".
 // =============================================================================
@@ -29,7 +30,7 @@ import { dailyPoints, dailyRatings, puzzleNumber } from "@/lib/game/daily";
 import type { DailyDay } from "@/lib/game/dailyBook";
 import { NextWeldCountdown } from "./NextWeldCountdown";
 import { RatingRow } from "./RatingSquare";
-import { CARD, LinkButton, STICKER } from "./ui";
+import { CARD, DAILY_STICKER, LinkButton } from "./ui";
 
 interface DailyCardProps {
   day: string | null;
@@ -53,7 +54,7 @@ export function DailyCard({ day, saved, place }: DailyCardProps) {
         {saved ? (
           <span className="text-sm font-semibold tabular-nums">{dailyPoints(saved.official)} pts</span>
         ) : (
-          <span className={`${STICKER} rotate-3 text-sm`}>Today</span>
+          <span className={`${DAILY_STICKER} rotate-3 text-sm`}>Today</span>
         )}
       </div>
       {saved ? (

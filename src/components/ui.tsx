@@ -128,7 +128,11 @@ export const INPUT_BORDER = {
  * A little sticker: an emerald label with an ink outline, for short tags like
  * "host" or "New high score!" (like a price sticker on a book).
  */
-export const STICKER = `inline-block rounded-key bg-accent px-1.5 font-bold text-on-accent ${INK_EDGE}`;
+const STICKER_BASE = `inline-block rounded-key px-1.5 font-bold text-on-accent ${INK_EDGE}`;
+export const STICKER = `${STICKER_BASE} bg-accent`;
+
+/** The same sticker in amber, for the home page's Daily Weld card ("Today"), to match its amber button. */
+export const DAILY_STICKER = `${STICKER_BASE} bg-near`;
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: keyof typeof BUTTON_VARIANTS;
