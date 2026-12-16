@@ -155,7 +155,7 @@ Use these instead of repeating the classes:
 | `ICON_BUTTON` + `NAV_LABEL` | The top bar's stats and light/dark buttons: an ink ring on hover. Round 44px icons on phones; from `md:` up a pill with a word beside the icon (`NAV_LABEL`: Atkinson `text-base font-bold`, hidden below `md:`) |
 | `StatCard` + `StatCell` | A stamped card split into cells: a small label over a serif number (`word` keeps a word in Atkinson); `accent` makes a cell emerald |
 | `ModeCard` + `ModeIcon` | A mode's card: `CARD`, serif name, optional icon in a stamped emerald circle, optional hint, its keys, and bests under them |
-| `BackLink` / `BackButton` | `QUIET_BUTTON` with a drawn arrow |
+| `BackLink` | `QUIET_BUTTON` with a drawn arrow |
 
 Two more pieces live in their own files:
 

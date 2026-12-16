@@ -249,7 +249,7 @@ export function StatCell({
  * The "← Back" / "Leave room" link at the bottom of a screen, in the
  * QUIET_BUTTON style with a drawn arrow.
  */
-/** The drawn "←" for BackLink and BackButton. It nudges left on hover, hinting "go back". */
+/** The drawn "←" for BackLink. It nudges left on hover, hinting "go back". */
 function BackArrow() {
   return (
     <svg
@@ -283,19 +283,6 @@ export function BackLink({
       <BackArrow />
       {children}
     </Link>
-  );
-}
-
-/**
- * Looks exactly like BackLink, but stays on the same page: for going back a
- * step inside one screen.
- */
-export function BackButton({ onClick, children = "Back" }: { onClick: () => void; children?: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className={QUIET_BUTTON}>
-      <BackArrow />
-      {children}
-    </button>
   );
 }
 
