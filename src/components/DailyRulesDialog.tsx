@@ -2,7 +2,7 @@
 // =============================================================================
 // DailyRulesDialog — the small square pop-up with the Daily Weld's rules.
 //
-// It opens when you tap "Play daily challenge" (or arrive on /daily) before
+// It opens when you tap "Play Daily Challenge" (or arrive on /daily) before
 // today's official run, so you know the rules and limits BEFORE the clock
 // starts:
 //

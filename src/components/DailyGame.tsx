@@ -3,7 +3,7 @@
 // DailyGame — the Daily Weld's screens (see app/daily/page.tsx):
 //
 //   loading      -> waiting for the word lists, the names list and the day
-//   not played   -> "Daily Weld #42", Play daily challenge, and yesterday's
+//   not played   -> "Daily Weld #42", Play Daily Challenge, and yesterday's
 //                   best words. The RULES POP-UP (DailyRulesDialog) opens by
 //                   itself when you arrive (you came here to play) and every
 //                   time you tap Play; its Start begins the official run.
@@ -266,7 +266,7 @@ export function DailyGame() {
       />
       <div className="flex w-full flex-col items-center gap-3">
         <Button className="w-full" onClick={() => setRulesOpen(true)}>
-          Play daily challenge
+          Play Daily Challenge
         </Button>
         {archiveLink}
         <BackLink />

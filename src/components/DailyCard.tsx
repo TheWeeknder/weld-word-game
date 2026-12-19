@@ -5,7 +5,7 @@
 //
 //   not played today:  Daily Weld #42  [Today]
 //                      The same 7 pairs for everyone. 2 minutes…
-//                      [ Play daily challenge ]      -> /daily (the rules pop up there)
+//                      [ Play Daily Challenge ]      -> /daily (the rules pop up there)
 //   played today:      Daily Weld #42                      44 pts
 //                      ■■■■■■■                    #3 of 120
 //                      Next Weld in 05:12:09
@@ -18,7 +18,7 @@
 //
 // THE NUDGE: until you've played today's Daily Weld, the whole card gives a
 // quick hop every second (.nudge-hop in globals.css), so your eye goes to it
-// first. Its "Today" sticker and "Play daily challenge" button are amber
+// first. Its "Today" sticker and "Play Daily Challenge" button are amber
 // (DAILY_STICKER, Button's "daily" variant): emerald is kept for "Play
 // classic", the main game. Once today's
 // run is done the button becomes "See today's result" and the card stops
