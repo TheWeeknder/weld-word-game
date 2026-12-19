@@ -29,6 +29,7 @@ The common-word list is intersected with the dictionary when the game loads. Tha
 
 | I want to… | Do this |
 |---|---|
+| Check a word a player says was wrongly rejected | First look at the exact spelling in the warning ("'soliliquy' isn't in the dictionary"): the game shows what it received, so it's usually a typo. Check with `grep -x word data/dictionary.txt`. If the word really is missing, add it as below. Either way, add it to `EVERYDAY` in `tests/dictionary.test.ts`, so it can never drop out unnoticed. |
 | Add one word (a name like "nile", new slang…) | Add it on its own line in `sources/extra-words.txt`, then restart `npm run dev` (or run `npm run dict:build`). Commit both files. |
 | Refresh SCOWL (pick up new words they've added) | `npm run dict:fetch`, then `npm run dict:build`, then `git diff data/` to review what changed. |
 | Refresh Wiktionary | `npm run dict:fetch-wiktionary` (streams ~3.4 GB, about a minute on a fast connection), then `npm run dict:build`, then `git diff data/`. To make it stricter or looser, change `MIN_SUBTITLE_USES` or the tag lists in `scripts/wiktionary-filter.mjs`. |

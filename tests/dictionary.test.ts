@@ -59,6 +59,15 @@ const EVERYDAY = {
   // Slang and newer words that only Wiktionary has (wiktionary-additions.txt).
   // "jit" was reported by a player as wrongly rejected.
   slang: ["jit", "jits", "rizz", "bae", "getcha"],
+  // Famously hard to spell, but real. "soliloquy" was reported by a player as
+  // rejected (it was always in the list; see normalize.ts for what can make a
+  // correct spelling fail on a phone).
+  tricky: [
+    "soliloquy", "soliloquies", "onomatopoeia", "rhythm", "rhythms",
+    "conscientious", "mischievous", "millennium", "accommodate", "embarrass",
+    "liaison", "questionnaire", "bureaucracy", "colonel", "queue",
+    "fluorescent", "pharaoh", "silhouette", "chrysanthemum", "entrepreneur",
+  ],
   // Capitalised words from proper-nouns.txt and extra-words.txt.
   names: ["april", "monday", "christmas", "canada", "french", "texas", "london", "nile"],
 };
@@ -73,6 +82,11 @@ describe("the real dictionary accepts everyday words", () => {
 
   it("still rejects made-up words, so the list isn't accepting everything", () => {
     expect(rejected(["aeioue", "understandz", "qwzx"])).toEqual(["aeioue", "understandz", "qwzx"]);
+  });
+
+  it("rejects common misspellings of the tricky words", () => {
+    const misspelled = ["soliliquy", "soloquy", "soliloquey", "rythm", "embarass", "millenium", "questionaire"];
+    expect(rejected(misspelled)).toEqual(misspelled);
   });
 });
 

@@ -30,6 +30,11 @@ describe("validateAnswer: accepted answers", () => {
     expect(check("  AsTute \t")).toEqual({ ok: true, word: "astute" });
   });
 
+  it("accepts a word with invisible keyboard characters or a trailing full stop", () => {
+    expect(check("astu\u200Bte")).toEqual({ ok: true, word: "astute" });
+    expect(check("Astute.")).toEqual({ ok: true, word: "astute" });
+  });
+
   it("accepts a word of exactly the minimum length", () => {
     expect(check("ace")).toEqual({ ok: true, word: "ace" });
   });
