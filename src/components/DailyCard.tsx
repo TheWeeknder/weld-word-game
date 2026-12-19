@@ -79,7 +79,7 @@ export function DailyCard({ day, saved, place }: DailyCardProps) {
             you can.
           </p>
           <LinkButton href="/daily" variant="daily" className="w-full">
-            Play daily challenge
+            Play Daily Challenge
           </LinkButton>
         </>
       )}
